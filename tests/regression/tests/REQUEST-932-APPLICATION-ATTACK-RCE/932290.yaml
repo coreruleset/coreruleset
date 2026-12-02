@@ -197,3 +197,39 @@ tests:
         output:
           log:
             expect_ids: [932290]
+  - test_id: 13
+    desc: |
+      True negative - long run of word characters without any quote
+      This is the input shape that was slow to reject without PCRE2 JIT (#4990)
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?arg=abcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932290]
+  - test_id: 14
+    desc: |
+      True negative - quoted words that are not glued to another word
+      Payload: He said 'hello' and "goodbye" to everyone
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?arg=He%20said%20%27hello%27%20and%20%22goodbye%22%20to%20everyone"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932290]
