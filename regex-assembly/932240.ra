@@ -18,6 +18,9 @@
 
 ##! kill '-'9
 ##!> assemble
+  ##! A single leading character, not a run: every continuation below starts outside
+  ##! this class, so a run adds nothing, and an unanchored run rescans from every
+  ##! position inside it, which is quadratic without PCRE2's JIT (#4990).
   [a-z0-9_-]
   ##!=>
   \s*['\"][^'\"\s:,]+['\"]
