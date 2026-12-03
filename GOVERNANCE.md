@@ -20,12 +20,12 @@ Writing the roles down lets:
 - the team have an explicit conversation about which roles are worth
   keeping as-is, which need more hands, and which aren't earning their
   maintenance cost
-- a role transition on paper, not by tribal knowledge
+- role transitions happen on paper, not through tribal knowledge
 
 ## How to volunteer
 
-Comment on the tracking issue (linked from the project README) or raise it
-at a monthly community meeting. Roles can be shared by more than one
+Open an issue, ask in the #coreruleset Slack channel, or raise it at a
+monthly community meeting. Roles can be shared by more than one
 person, and most are not full-time — the "time commitment" column is a
 rough, honest estimate, not a requirement.
 
@@ -43,7 +43,7 @@ rough, honest estimate, not a requirement.
 
 | Role | Responsibilities | Current | Time |
 |---|---|---|---|
-| **Security response coordinator** | Triage reports through the private security-tracker channel, coordinate reproduction and fixes on the private fork across both engines (ModSecurity and Coraza), draft advisories (GHSA), decide disclosure timing, backport security fixes to LTS. | Felipe Zipitria, Franziska Bühler | Reactive, unpredictable — can be intense for days at a time |
+| **Security response coordinator** | Triage reports arriving via security@coreruleset.org and GitHub private vulnerability reporting, tracked in the internal security tracker; coordinate reproduction and fixes on the private fork across both engines (ModSecurity and Coraza) and the official plugins; coordinate with reporters, the engine projects and downstream distributors; draft advisories (GHSA), request CVEs and credit finders as described in `SECURITY.md`; decide disclosure timing, backport security fixes to LTS. | Felipe Zipitria, Franziska Bühler | Reactive, unpredictable — can be intense for days at a time |
 
 ### Quality, tooling & testing
 
@@ -66,8 +66,7 @@ rough, honest estimate, not a requirement.
 | **PR review** | Technical review of incoming PRs against `CONTRIBUTING.md` — architecture, regex correctness/ReDoS, test coverage, FP risk. | `core-developers` team | Ongoing |
 | **Meeting coordinator** | Set the agenda for recurring monthly community/dev meetings, solicit topics from open issues, publish and archive notes. | Max Leske (primary), Felipe Zipitria (secondary) | ~1 hour/meeting plus prep |
 | **Developer engagement** | Attract and onboard new contributors, help match volunteers to open roles/issues (including the gaps in this document), keep first-contribution friction low. | TBD | Ongoing, low-effort |
-| **Developer retreat coordinator** | Yearly role. Owns the retreat budget and overall project/activity planning (what gets worked on, knowledge-transfer sessions); is the point of contact the "on site" role coordinates with. | TBD | Concentrated around the yearly retreat |
-| **Developer retreat on-site** | Yearly role, coordinates with the retreat coordinator. Sources lodging and food for the retreat, coordinates on-location team activities. | TBD | Concentrated around the yearly retreat |
+| **Developer retreat** | Yearly role, can be split between people. Owns the retreat budget and overall project/activity planning (what gets worked on, knowledge-transfer sessions); sources lodging and food, coordinates on-location team activities. | Determined by discussion every year | Concentrated around the yearly retreat |
 | **Community & partner relationships** | Maintain relationships with sponsors, upstream engine teams (ModSecurity/libmodsecurity, Coraza), other OWASP projects, and OWASP HQ. | TBD | Low, event-driven |
 
 ### Infrastructure
@@ -99,7 +98,9 @@ Two things stand out from filling this in:
 - **Concentration risk.** Security response, release management, quality &
   tooling, and the sandbox now have a second person. Rule maintainer/FP
   triage, website, and repo/CI/container infrastructure still sit with one
-  person (Felipe Zipitria) and are the remaining single points of failure.
+  person (Felipe Zipitria), and threat research and rule performance & DoS
+  testing with one person (Ervin Hegedüs); these are the remaining single
+  points of failure.
 - **Community & issue triage is already a mature, running program** — the
   "Dev on Duty" weekly rotation, compensated by OWASP HQ, with a published
   schedule and several regular rotating participants. This table should
