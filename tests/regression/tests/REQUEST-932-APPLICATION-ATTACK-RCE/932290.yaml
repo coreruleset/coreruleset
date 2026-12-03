@@ -181,6 +181,7 @@ tests:
         output:
           log:
             expect_ids: [932290]
+            match_regex: '\[id "932290"\].*\[msg "Remote Command Execution: Quote evasion Found"\]'
   - test_id: 12
     desc: 'Bash Quote Evasion(double quotes), quoted part at the end of the word - cu"rl" localhost'
     stages:
@@ -197,6 +198,7 @@ tests:
         output:
           log:
             expect_ids: [932290]
+            match_regex: '\[id "932290"\].*\[msg "Remote Command Execution: Quote evasion Found"\]'
   - test_id: 13
     desc: |
       True negative - long run of word characters without any quote

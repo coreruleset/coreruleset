@@ -428,6 +428,7 @@ tests:
         output:
           log:
             expect_ids: [932240]
+            match_regex: '\[id "932240"\].*\[msg "Remote Command Execution: Unix Command Injection evasion attempt detected"\]'
   - test_id: 25
     desc: |
       Detect quote evasion inside a long word made of letters, digits, underscores and hyphens
@@ -446,6 +447,7 @@ tests:
         output:
           log:
             expect_ids: [932240]
+            match_regex: '\[id "932240"\].*\[msg "Remote Command Execution: Unix Command Injection evasion attempt detected"\]'
   - test_id: 26
     desc: |
       Negative test - a long run of letters, digits, underscores and hyphens without any evasion sequence
