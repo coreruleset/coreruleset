@@ -5,7 +5,7 @@ meta:
 rule_id: 942155
 tests:
   - test_id: 1
-    desc: "ORDER BY ASC with a MySQL comment"
+    desc: "Detected: position with ASC and a # comment"
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -21,7 +21,7 @@ tests:
           log:
             expect_ids: [942155]
   - test_id: 2
-    desc: "ORDER BY DESC with a MySQL comment"
+    desc: "Detected: position with DESC and a # comment"
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -37,7 +37,7 @@ tests:
           log:
             expect_ids: [942155]
   - test_id: 3
-    desc: "ORDER BY without a SQL comment is not enough to match"
+    desc: "Not detected: quoted ORDER BY without a SQL comment"
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -48,6 +48,150 @@ tests:
           method: GET
           port: 80
           uri: "/?q=admin%27%20ORDER%20BY%201%20ASC"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942155]
+  - test_id: 4
+    desc: "Detected: column name with DESC and a # comment"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=admin%27%20ORDER%20BY%20id%20DESC%23"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942155]
+  - test_id: 5
+    desc: "Detected: block comment opener after the direction"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=admin%27%20ORDER%20BY%201%20ASC%2F%2A"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942155]
+  - test_id: 6
+    desc: "Detected: dash comment at the very end of the input"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=admin%27%20ORDER%20BY%201%20DESC--"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942155]
+  - test_id: 7
+    desc: "Detected: dash comment followed by more text"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=admin%27%20ORDER%20BY%201%20DESC--%20-"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942155]
+  - test_id: 8
+    desc: "Detected: several sort keys, qualified column names"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=admin%27%20ORDER%20BY%20users.name%20ASC%2C%202%20DESC%20%23"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942155]
+  - test_id: 9
+    desc: "Not detected: ordinary text containing order by"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=please%20order%20by%20phone"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942155]
+  - test_id: 10
+    desc: "Not detected: quoted column name without a direction"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=type%20%27order%20by%20phone%27%20%23%20to%20continue"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942155]
+  - test_id: 11
+    desc: "Not detected: ascending is not the ASC keyword"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=click%20%27order%20by%20date%20ascending%27%20%235"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942155]
+  - test_id: 12
+    desc: "Not detected: single dash after the direction"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "*/*"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/?q=the%20%27order%20by%20date%20desc%20-%20newest%27%20option"
           version: HTTP/1.1
         output:
           log:

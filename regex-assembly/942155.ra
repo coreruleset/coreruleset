@@ -4,7 +4,15 @@
 ##!+ i
 
 ##!> define whitespace \s\x0b
-##!> define quoted-order-by [\"'`][{{whitespace}}]*?order[{{whitespace}}]+by[{{whitespace}}]+[0-9]+(?:[{{whitespace}}]+(?:asc|desc))?
-##!> define sql-comment (?:#|--[\x00-\x20])
+##!> define direction [{{whitespace}}]+(?:asc|desc)
+##!> define list-separator [{{whitespace}}]*?,[{{whitespace}}]*?
+##! A sort key is a column position, or a column name followed by a direction.
+##! A bare column name is not enough, to keep text like "order by phone #" out.
+##! A name must not start with a digit: overlapping branches backtrack exponentially.
+##!> define sort-key (?:[0-9]+(?:{{direction}})?|[a-z_][0-9a-z_.]*{{direction}})
+##! The comma between keys keeps the repetition unambiguous.
+##!> define quoted-order-by [\"'`][{{whitespace}}]*?order[{{whitespace}}]+by[{{whitespace}}]+(?:{{sort-key}}{{list-separator}})*{{sort-key}}
+##! "--" needs no trailing character on MSSQL, PostgreSQL or SQLite.
+##!> define sql-comment (?:#|--|/\*)
 
-{{quoted-order-by}}[{{whitespace}}]*{{sql-comment}}
+{{quoted-order-by}}[{{whitespace}}]*?{{sql-comment}}
