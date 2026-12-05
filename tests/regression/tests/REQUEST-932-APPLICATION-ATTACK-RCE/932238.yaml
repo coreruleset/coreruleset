@@ -130,60 +130,6 @@ tests:
           log:
             expect_ids: [932238]
   - test_id: 8
-    desc: "Block `time` prefix"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-          method: POST
-          port: 80
-          uri: "/post"
-          version: HTTP/1.1
-          data: |
-            code=time who
-        output:
-          log:
-            expect_ids: [932238]
-  - test_id: 9
-    desc: "Block `strace` prefix"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-          method: POST
-          port: 80
-          uri: "/post"
-          version: HTTP/1.1
-          data: |
-            code=strace who
-        output:
-          log:
-            expect_ids: [932238]
-  - test_id: 10
-    desc: "Block `nohup` prefix"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-          method: POST
-          port: 80
-          uri: "/post"
-          version: HTTP/1.1
-          data: |
-            code=nohup who
-        output:
-          log:
-            expect_ids: [932238]
-  - test_id: 11
     desc: 'GHSA: 932238 payload via XML attribute injection (verifies XML://@* coverage)'
     stages:
       - input:
@@ -200,7 +146,7 @@ tests:
         output:
           log:
             expect_ids: [932238]
-  - test_id: 12
+  - test_id: 9
     desc: |
       Detect RCE in last path segment
       Payload: ;nohup who -v
@@ -218,7 +164,7 @@ tests:
         output:
           log:
             expect_ids: [932238]
-  - test_id: 13
+  - test_id: 10
     desc: "False Positive: substring false positive with `dnf`"
     stages:
       - input:
@@ -236,7 +182,7 @@ tests:
         output:
           log:
             no_expect_ids: [932238]
-  - test_id: 14
+  - test_id: 11
     desc: "True Positive: Block `dnf` command execution"
     stages:
       - input:
