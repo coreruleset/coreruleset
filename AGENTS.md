@@ -126,7 +126,7 @@ characters inside `[...]`; write `\s`, not `\s\x0b` (the toolchain expands it).
 
 - Every new rule or branch gets positive tests (attack detected) and negative
   tests (legitimate input not detected). Write the expected behaviour in the
-  `desc` field.
+  `desc` field (`description` in the v3 test schema).
 - Format is go-ftw v2. `POST` defaults to
   `application/x-www-form-urlencoded`; with that content type `data` must be
   URL-encoded (set `Content-Type` for XML or JSON bodies). `data`
