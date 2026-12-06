@@ -259,3 +259,71 @@ tests:
         output:
           log:
             expect_ids: [932350]
+  - test_id: 15
+    desc: "Detect `ls` command evasion with `&` suffix"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "code=ls%26"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932350]
+  - test_id: 16
+    desc: "Detect `ls` command evasion with `&aaaaaa` suffix"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "code=ls%26aaaaaa"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932350]
+  - test_id: 17
+    desc: "Detect `ls` command evasion with `;` suffix"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "code=ls;"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932350]
+  - test_id: 18
+    desc: "Detect `ls` command evasion with `;aaaaaa` suffix"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "code=ls;aaaaaaa"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932350]
