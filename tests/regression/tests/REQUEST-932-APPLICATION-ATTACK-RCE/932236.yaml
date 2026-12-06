@@ -2125,3 +2125,22 @@ tests:
         output:
           log:
             expect_ids: [932236]
+  - test_id: 119
+    desc: |
+      IXMZUXBG
+      Decoded Payload: a=nc&&$a -nlvp 555
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'test=a%3Dnc%26%26%24a%20%2Dnlvp%20555'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932236]
