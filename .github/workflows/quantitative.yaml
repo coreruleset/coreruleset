@@ -16,7 +16,8 @@ on:
 
 # Pin tool versions to prevent problems
 env:
-  GO_FTW_VERSION: '2.5.0'
+  # renovate: datasource=github-releases depName=coreruleset/go-ftw extractVersion=^v(?<version>.+)$
+  GO_FTW_VERSION: '2.7.0'
 
 permissions: {}
 jobs:
@@ -36,7 +37,7 @@ jobs:
       matrix:
         language: ["eng"]
         year: ["2023"]
-        size: ["10K"]
+        size: ["100K"]
     permissions:
       contents: read
     steps:
@@ -119,6 +120,7 @@ jobs:
             -y "$YEAR" \
             -s "$SIZE" \
             --paranoia-levels 1,2,3,4 \
+            --max-concurrency "$(nproc)" \
             --compare-crs ./mainBranchFolder \
             -o json -f results.json || true
           # go-ftw exits non-zero when it detects regressions; that's our
