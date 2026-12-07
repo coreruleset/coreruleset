@@ -248,7 +248,9 @@ tests:
           log:
             expect_ids: [941140]
   - test_id: 16
-    desc: "A declaration value that contains = before the payload (style=background:url(/x?1=2);background:url(javascript:...)) must still be detected: the match restarts at the = inside the value"
+    desc: |
+      A declaration value that contains = before the payload must still be detected: the match restarts at the = inside the value
+      Payload: style=background:url(/x?1=2);background:url(javascript:alert(1))
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -263,9 +265,11 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            match_regex: 'id "941140".*Matched Data:'
+            expect_ids: [941140]
   - test_id: 17
-    desc: "Payload after ordinary prose must be detected; with whitespace removed the prose is one long run of letters, which the attribute-name prefix must not rescan from every position"
+    desc: |
+      Payload after ordinary prose must be detected; with whitespace removed the prose is one long run of letters, which the attribute-name prefix must not rescan from every position
+      Payload: The quick brown fox jumps over the lazy dog while the committee reviews the quarterly report. (x3) <p style="background:url(javascript:alert(1))">
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -280,9 +284,11 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            match_regex: 'id "941140".*Matched Data:'
+            expect_ids: [941140]
   - test_id: 18
-    desc: "Payload after 60 a=x: blocks with no ; must be detected; each attempt stops at the next = instead of scanning to the end"
+    desc: |
+      Payload after 60 a=x: blocks with no ; must be detected; each attempt stops at the next = instead of scanning to the end
+      Payload: a=x: (x60) style=background:url(javascript:alert(1))
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -297,9 +303,11 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            match_regex: 'id "941140".*Matched Data:'
+            expect_ids: [941140]
   - test_id: 19
-    desc: "Ordinary prose with =, : and a benign url() must not match"
+    desc: |
+      Ordinary prose with =, : and a benign url() must not match
+      Payload: The quick brown fox jumps over the lazy dog while the committee reviews the quarterly report. (x3)  ratio=1:2; see background:url(/img/logo.png); width=100
     stages:
       - input:
           dest_addr: 127.0.0.1
