@@ -94,3 +94,63 @@ tests:
         output:
           log:
             no_expect_ids: [921290]
+  - test_id: 7
+    desc: "Does not detect U+8500, whose %u form starts with %u85"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/%E8%94%80"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
+  - test_id: 8
+    desc: "Does not detect U+0850, whose %u form contains 085"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/%E0%A1%90"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
+  - test_id: 9
+    desc: "Does not detect U+20280, whose %u form starts with %u2028"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/%F0%A0%8A%80"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
+  - test_id: 10
+    desc: "Does not detect bytes whose hex encoding contains c285 across a byte boundary (3c 28 50)"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/a%3C(Pb"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
