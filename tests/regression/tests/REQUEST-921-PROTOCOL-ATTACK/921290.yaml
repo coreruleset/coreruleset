@@ -1,0 +1,96 @@
+---
+meta:
+  author: "Felipe Zipitria"
+  description: "Unicode line terminators in request filename"
+rule_id: 921290
+tests:
+  - test_id: 1
+    desc: "Detects a line separator (U+2028) in the request filename, as in the CVE-2026-142748 (NemesIIS) VB.NET injection"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/(X(A))/%E2%80%9D,1)%E2%80%A8%23If%20P=0%E2%80%A8End%20Sub%E2%80%A8Shared%20Sub%20New%E2%80%A8Dim%20r=HttpContext.Current.Response%E2%80%A8r.End%E2%80%A8End%20Sub%E2%80%A8'/default.aspx"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [921290]
+  - test_id: 2
+    desc: "Detects a line separator (U+2028) in the request filename, encoded with lowercase hex"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/foo%e2%80%a8bar"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [921290]
+  - test_id: 3
+    desc: "Detects a paragraph separator (U+2029) in the request filename"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/foo%E2%80%A9bar"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [921290]
+  - test_id: 4
+    desc: "Detects a next line character (U+0085) in the request filename"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/foo%C2%85bar"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [921290]
+  - test_id: 5
+    desc: "Does not detect accented letters, including U+00C5, whose UTF-8 encoding contains the byte 0x85"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/caf%C3%A9/%C3%85ngstr%C3%B6m"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
+  - test_id: 6
+    desc: "Does not detect typographic quotes and a dash from the same Unicode block (U+201C, U+201D, U+2013)"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: "/%E2%80%9Cquoted%E2%80%9D%E2%80%93title"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921290]
