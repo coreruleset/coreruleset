@@ -235,7 +235,7 @@ tests:
           log:
             expect_ids: [950150]
   - test_id: 12
-    desc: "Only listed values match: 'x-gzip' is not in the default list, response body rules still apply"
+    desc: "'x-gzip' is treated as 'gzip' (RFC 9110), response body rules are skipped"
     stages:
       - input:
           dest_addr: "127.0.0.1"
@@ -254,7 +254,7 @@ tests:
             {"headers": {"Content-Type": "text/plain", "Content-Encoding": "x-gzip"}, "body": "ViewStateException: Invalid viewstate detected."}
         output:
           log:
-            expect_ids: [950150]
+            no_expect_ids: [950150]
   - test_id: 13
     desc: "A header with several values is not split: 'gzip, br' does not match, response body rules still apply"
     stages:
@@ -276,3 +276,24 @@ tests:
         output:
           log:
             expect_ids: [950150]
+  - test_id: 14
+    desc: "'x-compress' is treated as 'compress' (RFC 9110), response body rules are skipped"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "x-compress"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
