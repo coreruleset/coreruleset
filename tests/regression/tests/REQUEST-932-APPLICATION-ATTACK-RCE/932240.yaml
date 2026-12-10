@@ -410,3 +410,77 @@ tests:
         output:
           log:
             expect_ids: [932240]
+  - test_id: 24
+    desc: |
+      Detect quote evasion after a long leading word made of letters, digits, underscores and hyphens
+      Payload: x86_64-linux-gnu-gcc '--'version
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?x=x86_64-linux-gnu-gcc%20%27--%27version"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932240]
+            match_regex: '\[id "932240"\].*\[msg "Remote Command Execution: Unix Command Injection evasion attempt detected"\]'
+  - test_id: 25
+    desc: |
+      Detect quote evasion inside a long word made of letters, digits, underscores and hyphens
+      Payload: x86_64-linux-gnu-g''cc --version
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?x=x86_64-linux-gnu-g%27%27cc%20--version"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932240]
+            match_regex: '\[id "932240"\].*\[msg "Remote Command Execution: Unix Command Injection evasion attempt detected"\]'
+  - test_id: 26
+    desc: |
+      Negative test - a long run of letters, digits, underscores and hyphens without any evasion sequence
+      This is the input shape that was slow to reject without PCRE2 JIT (#4990)
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?x=abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_abcdefghijklmnopqrstuvwxyz-0123456789_"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932240]
+  - test_id: 27
+    desc: |
+      Negative test - a hyphenated word followed by a quoted segment that is not glued to another word
+      Payload: We use the so-called 'copy-on-write' strategy here
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get?x=We%20use%20the%20so-called%20%27copy-on-write%27%20strategy%20here"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932240]

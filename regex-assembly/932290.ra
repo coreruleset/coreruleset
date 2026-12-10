@@ -5,5 +5,7 @@
 
 '\w+'\w+\b
 "\w+"\w+\b
-\w+'\w+'
-\w+"\w+"
+##! \b anchors the run at a word start; without it every position inside a long run
+##! is a new start that rescans to its end, which is quadratic without PCRE2's JIT (#4990).
+\b\w+'\w+'
+\b\w+"\w+"
