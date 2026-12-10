@@ -40,13 +40,15 @@
 ##!> define json_starting_brackets [[{]
 ##!> define sqlite_path \$[.[]
 ##!> define something_except_json_ending_brackets [^}\]#]*
+##! A quoted literal on its own needs content: "[]" and "{}" are common JSON-encoded empty values
+##!> define something_except_json_ending_brackets_nonempty [^}\]#]+
 ##!> define json_ending_brackets [\]}]+
 ##!> define sql_comment (/\*.*?\*/)?
 ##!> define non_greedy_jsonb (?:::{{sql_comment}}jsonb?)?
 
 ##!> assemble
   ##! SQLite + PostgreSQL
-  {{quotes}}{{json_starting_brackets}}{{something_except_json_ending_brackets}}{{json_ending_brackets}}{{quotes}}
+  {{quotes}}{{json_starting_brackets}}{{something_except_json_ending_brackets_nonempty}}{{json_ending_brackets}}{{quotes}}
   {{operators}}{{quotes}}{{json_starting_brackets}}{{something_except_json_ending_brackets}}{{json_ending_brackets}}{{quotes}}
   {{operators}}{{quotes}}{{sqlite_path}}
 
