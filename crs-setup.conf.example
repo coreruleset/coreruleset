@@ -933,6 +933,30 @@ SecDefaultAction "phase:5,log,auditlog,pass"
 #    ver:'OWASP_CRS/4.32.0-dev',\
 #    setvar:tx.crs_skip_response_analysis=1"
 
+# -- [[ Compressed Responses ]] ---------------------------------------------------
+#
+# CRS cannot analyze the body of a compressed response, so it skips the response
+# body rules if the Content-Encoding response header has one of the values in
+# tx.compressed_content_encodings. Response header rules still apply.
+#
+# Each value is wrapped in pipes and separated by a space, in lowercase. The header
+# value is compared as a whole, after converting it to lowercase and removing
+# whitespace. A header with several values, like "gzip, br", is not split, so it
+# does not match |gzip| or |br|. Values can't contain a comma, because
+# ModSecurity v3 can't parse a comma in setvar.
+#
+# Uncomment this rule to change the list. The default is:
+#
+#SecAction \
+#    "id:900510,\
+#    phase:1,\
+#    pass,\
+#    t:none,\
+#    nolog,\
+#    tag:'OWASP_CRS',\
+#    ver:'OWASP_CRS/4.32.0-dev',\
+#    setvar:'tx.compressed_content_encodings=|gzip| |compress| |deflate| |br| |zstd|'"
+
 #
 # -- [[ End of setup ]] --------------------------------------------------------
 #
