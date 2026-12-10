@@ -20,7 +20,7 @@ tests:
           version: "HTTP/1.1"
           uri: "/reflect"
           data: |-
-            {"headers": {"Content-Encoding": "gzip"}, "body": "ViewStateException: Invalid viewstate detected."}
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "gzip"}, "body": "ViewStateException: Invalid viewstate detected."}
         output:
           log:
             no_expect_ids: [950150]
@@ -45,3 +45,192 @@ tests:
         output:
           log:
             expect_ids: [950100]
+  - test_id: 3
+    desc: "Compression with 'compress' disables response body rules"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "compress"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 4
+    desc: "Compression with 'deflate' disables response body rules"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "deflate"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 5
+    desc: "Compression with 'br' disables response body rules"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "br"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 6
+    desc: "Compression with 'zstd' disables response body rules"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "zstd"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 7
+    desc: "The Content-Encoding value is matched case-insensitively"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "GZIP"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 8
+    desc: "Whitespace around the Content-Encoding value is ignored"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": " gzip "}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 9
+    desc: "Content-Encoding identity is not compression: response body rules still apply"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "identity"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            expect_ids: [950150]
+  - test_id: 10
+    desc: "Only complete values match: 'zip' is not 'gzip', response body rules still apply"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "zip"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            expect_ids: [950150]
+  - test_id: 11
+    desc: "Only complete values match: a part of 'gzip' does not disable response body rules"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "g"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            expect_ids: [950150]
