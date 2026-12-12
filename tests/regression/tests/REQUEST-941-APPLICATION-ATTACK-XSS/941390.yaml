@@ -212,10 +212,11 @@ tests:
           headers:
             Host: localhost
             User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
           method: GET
           port: 80
           uri: "/get?arg=alert%3F.%281%29"
-          version: HTTP/1.1
+          version: "HTTP/1.1"
         output:
           log:
             expect_ids: [941390]
@@ -227,10 +228,11 @@ tests:
           headers:
             Host: localhost
             User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
           method: GET
           port: 80
           uri: "/get?arg=%27-confirm%3F.%281%29-%27"
-          version: HTTP/1.1
+          version: "HTTP/1.1"
         output:
           log:
             expect_ids: [941390]
@@ -242,10 +244,11 @@ tests:
           headers:
             Host: localhost
             User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
           method: GET
           port: 80
           uri: "/get?arg=alert%2F%2A%2A%2F%281%29"
-          version: HTTP/1.1
+          version: "HTTP/1.1"
         output:
           log:
             expect_ids: [941390]
@@ -257,10 +260,11 @@ tests:
           headers:
             Host: localhost
             User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
           method: GET
           port: 80
           uri: "/get?arg=Did%20you%20get%20the%20alert%3F%20%28yes%29"
-          version: HTTP/1.1
+          version: "HTTP/1.1"
         output:
           log:
             no_expect_ids: [941390]
@@ -272,10 +276,11 @@ tests:
           headers:
             Host: localhost
             User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
           method: GET
           port: 80
           uri: "/get?arg=the%20prompt%20%2F%2A%20see%20notes%20%2A%2F%20was%20unclear"
-          version: HTTP/1.1
+          version: "HTTP/1.1"
         output:
           log:
             no_expect_ids: [941390]
