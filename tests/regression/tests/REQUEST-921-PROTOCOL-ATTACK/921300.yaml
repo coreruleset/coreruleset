@@ -2,7 +2,7 @@
 meta:
   author: "Fabrizio Salmi"
   description: "Tests for CR/LF in the decoded credentials of an Authorization: Basic header"
-rule_id: 921141
+rule_id: 921300
 tests:
   - test_id: 1
     desc: |
@@ -22,7 +22,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 2
     desc: |
       A single LF in the decoded credentials (root:x\nhasroot=1)
@@ -40,7 +40,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 3
     desc: |
       A single CR in the decoded credentials (root:x\rhasroot=1)
@@ -58,7 +58,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 4
     desc: "The authentication scheme is case-insensitive (RFC 9110, section 11.1)"
     stages:
@@ -75,7 +75,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 5
     desc: "A character outside the base64 alphabet, which many decoders skip, doesn't hide the CR/LF"
     stages:
@@ -92,7 +92,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 6
     desc: "Missing base64 padding doesn't hide the CR/LF"
     stages:
@@ -109,7 +109,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 7
     desc: "Does not detect ordinary Basic credentials (alice:correct horse battery staple)"
     stages:
@@ -126,7 +126,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 8
     desc: "Does not detect Basic credentials with non-ASCII UTF-8 characters (josé:pässwörd€)"
     stages:
@@ -143,7 +143,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 9
     desc: |
       Does not detect a newline at the end of the credentials, as produced by
@@ -162,7 +162,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 10
     desc: "Does not decode a Bearer token (the token is the base64 text of test 1)"
     stages:
@@ -179,7 +179,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 11
     desc: "Does not decode a Negotiate token, which is binary and can contain CR/LF bytes"
     stages:
@@ -196,7 +196,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 12
     desc: |
       LF in the decoded user name, before the colon (root\nhasroot=1:x)
@@ -214,7 +214,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [921141]
+            expect_ids: [921300]
   - test_id: 13
     desc: |
       Does not detect user:pass sent without base64 encoding. This value decodes to
@@ -233,7 +233,7 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
   - test_id: 14
     desc: |
       Does not detect an API key sent in place of the credentials. This value decodes
@@ -252,4 +252,4 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            no_expect_ids: [921141]
+            no_expect_ids: [921300]
