@@ -1,15 +1,21 @@
 ##! Please refer to the documentation at
 ##! https://coreruleset.org/docs/development/regex_assembly/.
 
-##! The method name may be followed by whitespace, one short comment and an
-##! optional-chaining `?.` before the call, e.g. `alert(1)`, `alert/**/(1)` or
-##! `alert?.(1)`. The comment body is bounded and holds no `*`, so a long or
-##! unterminated comment is scanned at most 64 characters past each method
-##! name and adds no repeated group for PCRE's match limit to count.
+##! The method name may be followed by whitespace and then `{` or a call.
+##! Before the call's `(` there may be up to three short comments, an
+##! optional-chaining `?.`, and up to three more comments after it, e.g.
+##! `alert(1)`, `alert/**/(1)`, `alert?./**/(1)` or `alert//x` + newline + `(1)`.
+##! A block comment may start and end with up to 8 `*` and hold up to 64
+##! other characters; a line comment holds up to 64 characters. Every part is
+##! bounded, so each method name costs a bounded scan and at most six passes
+##! of a group, whatever the input length. Comments with a `*` inside, longer
+##! comments and more comments are not covered.
+##! After a comment or `?.` only `(` counts: `{` there is not a call, and it
+##! would match glob paths such as `src/import/**/{a,b}.js`.
 
 ##!+ i
 ##!^ \b
-##!$ \s*(?:/\*[^*]{0,64}\*/\s*)?(?:\?\.\s*)?[({]
+##!$ \s*(?:\{|(?:(?:/\*{1,8}[^*]{0,64}\*{1,8}/|//[^\n]{0,64}\n)\s*){0,3}(?:\?\.\s*(?:(?:/\*{1,8}[^*]{0,64}\*{1,8}/|//[^\n]{0,64}\n)\s*){0,3})?\()
 
 eval
 settimeout
@@ -22,5 +28,5 @@ prompt
 confirm
 import
 fetch
-console\.log
-console\.dir
+console\s*\??\.\s*log
+console\s*\??\.\s*dir

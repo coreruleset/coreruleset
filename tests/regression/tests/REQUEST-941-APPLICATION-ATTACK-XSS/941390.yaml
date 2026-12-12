@@ -284,3 +284,83 @@ tests:
         output:
           log:
             no_expect_ids: [941390]
+  - test_id: 18
+    desc: "A comment after optional chaining, alert?./**/(1), must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=alert%3F.%2F%2A%2A%2F%281%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 19
+    desc: "A JSDoc-style comment with extra stars, alert/** x */(1), must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=alert%2F%2A%2A%20x%20%2A%2F%281%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 20
+    desc: "A line comment and a newline before the call, alert//x + LF + (1), must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=alert%2F%2Fx%0A%281%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 21
+    desc: "Optional chaining inside the method name, console?.log(document.cookie), must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=console%3F.log%28document.cookie%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 22
+    desc: "A glob path whose /**/ is followed by a brace expansion, src/import/**/{a,b}.js, must not be detected: only ( counts as a call after a comment"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=src%2Fimport%2F%2A%2A%2F%7Ba%2Cb%7D.js"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]
