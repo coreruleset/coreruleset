@@ -87,7 +87,7 @@ tests:
             Host: "localhost"
             User-Agent: "OWASP CRS test agent"
             Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-            Authorization: "Basic cm9vdDp4D*QpoYXNyb290PTE="
+            Authorization: "Basic c*m9vdDp4DQpoYXNyb290PTE="
           uri: "/get"
           version: "HTTP/1.1"
         output:
@@ -192,6 +192,62 @@ tests:
             User-Agent: "OWASP CRS test agent"
             Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
             Authorization: "Negotiate YIIBCgYGKwYBBQUCoIIBDQowgg=="
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921141]
+  - test_id: 12
+    desc: |
+      LF in the decoded user name, before the colon (root\nhasroot=1:x)
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Authorization: "Basic cm9vdApoYXNyb290PTE6eA=="
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [921141]
+  - test_id: 13
+    desc: |
+      Does not detect user:pass sent without base64 encoding. This value decodes to
+      bytes with an LF in the middle, but without a colon
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Authorization: "Basic alice:rliplhusgonw"
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [921141]
+  - test_id: 14
+    desc: |
+      Does not detect an API key sent in place of the credentials. This value decodes
+      to bytes with a CR in the middle, but without a colon
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Authorization: "Basic eBI2Y1rzw27jkooEKqazwJ7QFMPd3W2XyygNdemk"
           uri: "/get"
           version: "HTTP/1.1"
         output:
