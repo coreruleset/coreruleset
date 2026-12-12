@@ -1,9 +1,15 @@
 ##! Please refer to the documentation at
 ##! https://coreruleset.org/docs/development/regex_assembly/.
 
+##! The method name may be followed by whitespace, one short comment and an
+##! optional-chaining `?.` before the call, e.g. `alert(1)`, `alert/**/(1)` or
+##! `alert?.(1)`. The comment body is bounded and holds no `*`, so a long or
+##! unterminated comment is scanned at most 64 characters past each method
+##! name and adds no repeated group for PCRE's match limit to count.
+
 ##!+ i
 ##!^ \b
-##!$ \s*[({]
+##!$ \s*(?:/\*[^*]{0,64}\*/\s*)?(?:\?\.\s*)?[({]
 
 eval
 settimeout
