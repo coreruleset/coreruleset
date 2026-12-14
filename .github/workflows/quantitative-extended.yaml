@@ -75,8 +75,7 @@ jobs:
 
       # Skip when only ver/msg/logdata/capec changed. `tag` is not redacted:
       # ctl:ruleRemoveByTag and ctl:ruleRemoveTargetByTag select rules by tag.
-      # Always run when this workflow
-      # itself changed, so that edits to it get exercised.
+      # Always run when this workflow itself changed, so edits to it get exercised.
       - name: "Detect whether rule changes can affect matching"
         id: detect-behavior-change
         run: |
