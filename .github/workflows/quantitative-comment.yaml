@@ -91,12 +91,23 @@ jobs:
       - name: "Read and validate PR number"
         id: pr
         if: steps.wait.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           PR_NUMBER=$(cat pr_number.txt)
           # Strictly validate: must be only digits. The file came from an
           # untrusted-context workflow run, so we treat its contents as input.
           if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
             echo "Invalid PR number in artifact: $PR_NUMBER"
+            exit 1
+          fi
+          # It must also name the PR whose head commit produced this run.
+          # Otherwise a fork PR could point the comment at any issue or PR.
+          PR_HEAD_SHA=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .head.sha)
+          if [ "$PR_HEAD_SHA" != "$HEAD_SHA" ]; then
+            echo "PR #$PR_NUMBER head ($PR_HEAD_SHA) does not match the run ($HEAD_SHA)"
             exit 1
           fi
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
