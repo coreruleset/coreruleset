@@ -1,0 +1,155 @@
+name: Quantitative tests (extended, non-blocking)
+
+# Runs more corpora and payload placements than `quantitative.yaml`, so that
+# rules on non-English text, the URL path and request headers get false
+# positive coverage (#5018). Each leg compares this PR against `main` with
+# the same corpus and placement, so only the delta matters.
+#
+# This workflow never blocks a PR: it is not a required check, it has no
+# approval gate, it is not part of the merge queue and it only reports in the
+# job summary and as a warning annotation. It is deliberately separate from
+# `quantitative.yaml`: matrix legs there would share the `quantitative-comment`
+# artifact and could set the output that triggers the manual approval gate.
+# Don't name a job here `regression*`: `quantitative-comment.yaml` waits on the
+# first job with that prefix.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'rules/**'
+      - '.github/workflows/quantitative-extended.yaml'
+
+env:
+  # renovate: datasource=github-releases depName=coreruleset/go-ftw extractVersion=^v(?<version>.+)$
+  GO_FTW_VERSION: '2.8.0'
+
+concurrency:
+  group: quantitative-extended-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+jobs:
+  extended:
+    name: "extended (${{ matrix.language }} ${{ matrix.year }}, ${{ matrix.placement }})"
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.head_ref, 'release/') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Other languages: non-Latin scripts and charset rules. Not every
+          # language has a 2023 news corpus.
+          - { language: deu, year: '2023', placement: query }
+          - { language: fra, year: '2023', placement: query }
+          - { language: spa, year: '2023', placement: query }
+          - { language: por, year: '2023', placement: query }
+          - { language: tur, year: '2023', placement: query }
+          - { language: rus, year: '2023', placement: query }
+          - { language: jpn, year: '2023', placement: query }
+          - { language: ara, year: '2022', placement: query }
+          - { language: zho, year: '2020', placement: query }
+          # Other placements: rules on REQUEST_FILENAME and request headers.
+          # Prose in a Cookie header rarely contains `=`, so it mostly
+          # lands in REQUEST_COOKIES_NAMES (coreruleset/go-ftw#695).
+          - { language: eng, year: '2023', placement: path }
+          - { language: eng, year: '2023', placement: 'header:User-Agent' }
+          - { language: eng, year: '2023', placement: 'header:Referer' }
+          - { language: eng, year: '2023', placement: 'header:Cookie' }
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout repo"
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: "Checkout main repo"
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: coreruleset/coreruleset
+          ref: 'main'
+          path: 'mainBranchFolder'
+          persist-credentials: false
+
+      # Same check as in `quantitative.yaml`: skip when only
+      # tag/ver/msg/logdata/capec changed.
+      - name: "Detect whether rule changes can affect matching"
+        id: detect-behavior-change
+        run: |
+          rm -rf /tmp/redacted-main /tmp/redacted-pr
+          cp -r mainBranchFolder/rules /tmp/redacted-main
+          cp -r rules /tmp/redacted-pr
+          find /tmp/redacted-main /tmp/redacted-pr -type f \
+            -exec sed -i -E "s/(tag|ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
+          if diff -rq /tmp/redacted-main /tmp/redacted-pr > /dev/null; then
+            echo "behavior_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "behavior_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Install dependencies"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download -R coreruleset/go-ftw "v${{ env.GO_FTW_VERSION }}" \
+            -p "ftw_${{ env.GO_FTW_VERSION }}_linux_amd64.tar.gz" -O - | tar -xzvf - ftw
+
+      - name: "Cache corpus"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.ftw/*.txt
+          key: ${{ matrix.language }}_news_${{ matrix.year }}_100K-sentences.txt
+
+      # Never fails the job: regressions show up as a warning annotation and
+      # in the job summary.
+      - name: "Run quantitative tests"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        env:
+          LANGUAGE: ${{ matrix.language }}
+          YEAR: ${{ matrix.year }}
+          PLACEMENT: ${{ matrix.placement }}
+        run: |
+          ./ftw quantitative \
+            -L "$LANGUAGE" \
+            -y "$YEAR" \
+            -s 100K \
+            --placement "$PLACEMENT" \
+            --paranoia-levels 1,2,3,4 \
+            --max-concurrency "$(nproc)" \
+            --compare-crs ./mainBranchFolder \
+            -o json -f results.json || true
+
+          if ! jq -e .regressions results.json > /dev/null 2>&1; then
+            echo "::warning::No usable results for $LANGUAGE $YEAR, placement $PLACEMENT"
+            exit 0
+          fi
+
+          REGRESSIONS_DETECTED=$(jq -r '.regressions.detected' results.json)
+          if [ "$REGRESSIONS_DETECTED" = "true" ]; then
+            echo "::warning::New false positives for $LANGUAGE $YEAR, placement $PLACEMENT (non-blocking, see the job summary)"
+          fi
+
+          {
+            echo "### $LANGUAGE $YEAR, placement \`$PLACEMENT\`"
+            echo
+            if [ "$REGRESSIONS_DETECTED" = "true" ]; then
+              echo "⚠️ New false positives (non-blocking)"
+            else
+              echo "No new false positives"
+            fi
+            echo
+            echo "| Paranoia level (cumulative) | main | this PR |"
+            echo "|---|---|---|"
+            for pl in 1 2 3 4; do
+              echo "| PL$pl | $(jq -r ".baseline.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json) | $(jq -r ".current.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json) |"
+            done
+            if [ "$(jq '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0)] | length' results.json)" -gt 0 ]; then
+              echo
+              echo "| Rule ID | PL | main | this PR | delta |"
+              echo "|---|---|---|---|---|"
+              jq -r '.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0) | "| \(.key) | \(if .value.currentParanoiaLevel != 0 then .value.currentParanoiaLevel else .value.baselineParanoiaLevel end) | \(.value.baselineFalsePositives) | \(.value.currentFalsePositives) | \(.value.delta) |"' results.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
