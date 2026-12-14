@@ -50,11 +50,14 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: coreruleset/coreruleset
-          ref: 'main'
+          # The commit the PR (or merge-queue group) is based on, not the
+          # moving `main` branch, so later changes on `main` aren't counted
+          # against this PR.
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           path: 'mainBranchFolder'
           persist-credentials: false
 
-      # Rule changes that only touch non-behavioral actions (tag/ver/msg/
+      # Rule changes that only touch non-behavioral actions (ver/msg/
       # logdata/capec) can't change which payloads match, so there's no point
       # spending CI minutes re-running the full corpus for them. Redact those
       # actions' values in both trees and diff what's left: if nothing
@@ -62,6 +65,8 @@ jobs:
       # handles single-line rules (e.g. the per-file PL0 skipAfter guards,
       # where id/phase/tag/ver/skipAfter all sit on one line) that a simple
       # "does the changed line start with a safe action" check would miss.
+      # `tag` is NOT redacted: ctl:ruleRemoveByTag and ctl:ruleRemoveTargetByTag
+      # select rules by tag, so a tag-only change can change matching.
       - name: "Detect whether rule changes can affect matching"
         id: detect-behavior-change
         run: |
@@ -69,10 +74,10 @@ jobs:
           cp -r mainBranchFolder/rules /tmp/redacted-main
           cp -r rules /tmp/redacted-pr
           find /tmp/redacted-main /tmp/redacted-pr -type f \
-            -exec sed -i -E "s/(tag|ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
+            -exec sed -i -E "s/(ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
 
           if diff -rq /tmp/redacted-main /tmp/redacted-pr > /dev/null; then
-            echo "Rule changes are metadata-only (tag/ver/msg/logdata/capec) — skipping quantitative tests"
+            echo "Rule changes are metadata-only (ver/msg/logdata/capec) — skipping quantitative tests"
             echo "behavior_changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "Rule changes affect matching behavior — running full quantitative tests"
@@ -209,7 +214,7 @@ jobs:
           {
             echo "📊 Quantitative tests skipped"
             echo
-            echo "🟢 The rule changes in this PR only touch \`tag\`/\`ver\`/\`msg\`/\`logdata\`/\`capec\` metadata, which can't affect matching behavior. Quantitative testing was skipped."
+            echo "🟢 The rule changes in this PR only touch \`ver\`/\`msg\`/\`logdata\`/\`capec\` metadata, which can't affect matching behavior. Quantitative testing was skipped."
           } > pr_comment.md
 
       - name: "Save PR number for comment workflow"
