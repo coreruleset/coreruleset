@@ -40,22 +40,22 @@ jobs:
         include:
           # Other languages: non-Latin scripts and charset rules. Not every
           # language has a 2023 news corpus.
-          - { language: deu, year: '2023', placement: query }
-          - { language: fra, year: '2023', placement: query }
-          - { language: spa, year: '2023', placement: query }
-          - { language: por, year: '2023', placement: query }
-          - { language: tur, year: '2023', placement: query }
-          - { language: rus, year: '2023', placement: query }
-          - { language: jpn, year: '2023', placement: query }
-          - { language: ara, year: '2022', placement: query }
-          - { language: zho, year: '2020', placement: query }
+          - {language: deu, year: '2023', placement: query}
+          - {language: fra, year: '2023', placement: query}
+          - {language: spa, year: '2023', placement: query}
+          - {language: por, year: '2023', placement: query}
+          - {language: tur, year: '2023', placement: query}
+          - {language: rus, year: '2023', placement: query}
+          - {language: jpn, year: '2023', placement: query}
+          - {language: ara, year: '2022', placement: query}
+          - {language: zho, year: '2020', placement: query}
           # Other placements: rules on REQUEST_FILENAME and request headers.
           # Prose in a Cookie header rarely contains `=`, so it mostly
           # lands in REQUEST_COOKIES_NAMES (coreruleset/go-ftw#695).
-          - { language: eng, year: '2023', placement: path }
-          - { language: eng, year: '2023', placement: 'header:User-Agent' }
-          - { language: eng, year: '2023', placement: 'header:Referer' }
-          - { language: eng, year: '2023', placement: 'header:Cookie' }
+          - {language: eng, year: '2023', placement: path}
+          - {language: eng, year: '2023', placement: 'header:User-Agent'}
+          - {language: eng, year: '2023', placement: 'header:Referer'}
+          - {language: eng, year: '2023', placement: 'header:Cookie'}
     permissions:
       contents: read
     steps:
@@ -68,12 +68,14 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: coreruleset/coreruleset
-          ref: 'main'
+          # The PR's base commit, not the moving `main` branch.
+          ref: ${{ github.event.pull_request.base.sha }}
           path: 'mainBranchFolder'
           persist-credentials: false
 
-      # Same check as in `quantitative.yaml`: skip when only
-      # tag/ver/msg/logdata/capec changed. Always run when this workflow
+      # Skip when only ver/msg/logdata/capec changed. `tag` is not redacted:
+      # ctl:ruleRemoveByTag and ctl:ruleRemoveTargetByTag select rules by tag.
+      # Always run when this workflow
       # itself changed, so that edits to it get exercised.
       - name: "Detect whether rule changes can affect matching"
         id: detect-behavior-change
@@ -87,7 +89,7 @@ jobs:
           cp -r mainBranchFolder/rules /tmp/redacted-main
           cp -r rules /tmp/redacted-pr
           find /tmp/redacted-main /tmp/redacted-pr -type f \
-            -exec sed -i -E "s/(tag|ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
+            -exec sed -i -E "s/(ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
           if diff -rq /tmp/redacted-main /tmp/redacted-pr > /dev/null; then
             echo "behavior_changed=false" >> "$GITHUB_OUTPUT"
           else
