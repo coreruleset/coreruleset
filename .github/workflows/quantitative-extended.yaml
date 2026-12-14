@@ -180,7 +180,9 @@ jobs:
   # token on fork PRs.
   report:
     needs: extended
-    if: ${{ always() && !startsWith(github.head_ref, 'release/') }}
+    # !cancelled(), not always(): a cancelled run (e.g. superseded by a new
+    # push) must not produce a partial comment.
+    if: ${{ !cancelled() && !startsWith(github.head_ref, 'release/') }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
