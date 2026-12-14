@@ -6,8 +6,9 @@ name: Quantitative tests (extended, non-blocking)
 # the same corpus and placement, so only the delta matters.
 #
 # This workflow never blocks a PR: it is not a required check, it has no
-# approval gate, it is not part of the merge queue and it only reports in the
-# job summary and as a warning annotation. It is deliberately separate from
+# approval gate and it is not part of the merge queue. It reports through
+# warning annotations, the job summary and one PR comment posted by
+# `quantitative-extended-comment.yaml`. It is deliberately separate from
 # `quantitative.yaml`: matrix legs there would share the `quantitative-comment`
 # artifact and could set the output that triggers the manual approval gate.
 # Don't name a job here `regression*`: `quantitative-comment.yaml` waits on the
@@ -110,8 +111,9 @@ jobs:
           path: ~/.ftw/*.txt
           key: ${{ matrix.language }}_news_${{ matrix.year }}_100K-sentences.txt
 
-      # Never fails the job: regressions show up as a warning annotation and
-      # in the job summary.
+      # Never fails the job. Each leg writes one table row (leg/row.md) and,
+      # when rules changed, a per-rule table (leg/details.md); the `report`
+      # job below combines them into one PR comment.
       - name: "Run quantitative tests"
         if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
         env:
@@ -129,34 +131,99 @@ jobs:
             --compare-crs ./mainBranchFolder \
             -o json -f results.json || true
 
+          mkdir -p leg
+          LEG="$LANGUAGE $YEAR, \`$PLACEMENT\`"
           if ! jq -e .regressions results.json > /dev/null 2>&1; then
             echo "::warning::No usable results for $LANGUAGE $YEAR, placement $PLACEMENT"
+            echo "| $LEG | – | – | – | – | ⚠️ no results |" > leg/row.md
             exit 0
           fi
 
           REGRESSIONS_DETECTED=$(jq -r '.regressions.detected' results.json)
+          NEW=$(jq -r '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta > 0) | "\(.key) +\(.value.delta)"] | join(", ")' results.json)
           if [ "$REGRESSIONS_DETECTED" = "true" ]; then
-            echo "::warning::New false positives for $LANGUAGE $YEAR, placement $PLACEMENT (non-blocking, see the job summary)"
+            echo "::warning::New false positives for $LANGUAGE $YEAR, placement $PLACEMENT (non-blocking)"
+            NEW="⚠️ ${NEW:-yes}"
           fi
-
           {
-            echo "### $LANGUAGE $YEAR, placement \`$PLACEMENT\`"
-            echo
-            if [ "$REGRESSIONS_DETECTED" = "true" ]; then
-              echo "⚠️ New false positives (non-blocking)"
-            else
-              echo "No new false positives"
-            fi
-            echo
-            echo "| Paranoia level (cumulative) | main | this PR |"
-            echo "|---|---|---|"
+            printf '| %s |' "$LEG"
             for pl in 1 2 3 4; do
-              echo "| PL$pl | $(jq -r ".baseline.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json) | $(jq -r ".current.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json) |"
+              printf ' %s → %s |' \
+                "$(jq -r ".baseline.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json)" \
+                "$(jq -r ".current.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json)"
             done
-            if [ "$(jq '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0)] | length' results.json)" -gt 0 ]; then
+            printf ' %s |\n' "${NEW:-–}"
+          } > leg/row.md
+
+          if [ "$(jq '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0)] | length' results.json)" -gt 0 ]; then
+            {
+              echo "#### $LEG"
               echo
               echo "| Rule ID | PL | main | this PR | delta |"
               echo "|---|---|---|---|---|"
               jq -r '.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0) | "| \(.key) | \(if .value.currentParanoiaLevel != 0 then .value.currentParanoiaLevel else .value.baselineParanoiaLevel end) | \(.value.baselineFalsePositives) | \(.value.currentFalsePositives) | \(.value.delta) |"' results.json
+              echo
+            } > leg/details.md
+          fi
+          cat leg/*.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "Upload leg results"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quantitative-extended-leg-${{ strategy.job-index }}
+          path: leg/
+          retention-days: 1
+
+  # Combines the legs into `pr_comment.md` + `pr_number.txt`. The privileged
+  # `quantitative-extended-comment.yaml` posts it, since this run has no write
+  # token on fork PRs.
+  report:
+    needs: extended
+    if: ${{ always() && !startsWith(github.head_ref, 'release/') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: "Download leg results"
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          pattern: quantitative-extended-leg-*
+          path: legs
+
+      - name: "Build comment"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "📊 Extended quantitative tests (non-blocking, #5018)"
+            echo
+            if ! ls legs/*/row.md > /dev/null 2>&1; then
+              echo "🟢 No rule change can affect matching, so the extended quantitative tests were skipped."
+            else
+              echo "False positives per leg, \`main\` → this PR (100K sentences, cumulative per paranoia level). Compare the two sides, not the absolute numbers."
+              echo
+              echo "| Leg | PL1 | PL2 | PL3 | PL4 | New false positives |"
+              echo "|---|---|---|---|---|---|"
+              cat legs/*/row.md | sort
+              if ls legs/*/details.md > /dev/null 2>&1; then
+                echo
+                echo "<details>"
+                echo "<summary>Per-rule deltas</summary>"
+                echo
+                cat legs/*/details.md
+                echo "</details>"
+              fi
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } > pr_comment.md
+          echo "$PR_NUMBER" > pr_number.txt
+          cat pr_comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "Upload comment artifact"
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quantitative-extended-comment
+          path: |
+            pr_comment.md
+            pr_number.txt
+          retention-days: 1
