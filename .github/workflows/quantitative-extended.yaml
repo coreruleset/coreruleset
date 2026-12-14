@@ -73,10 +73,16 @@ jobs:
           persist-credentials: false
 
       # Same check as in `quantitative.yaml`: skip when only
-      # tag/ver/msg/logdata/capec changed.
+      # tag/ver/msg/logdata/capec changed. Always run when this workflow
+      # itself changed, so that edits to it get exercised.
       - name: "Detect whether rule changes can affect matching"
         id: detect-behavior-change
         run: |
+          if ! cmp -s .github/workflows/quantitative-extended.yaml \
+               mainBranchFolder/.github/workflows/quantitative-extended.yaml; then
+            echo "behavior_changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           rm -rf /tmp/redacted-main /tmp/redacted-pr
           cp -r mainBranchFolder/rules /tmp/redacted-main
           cp -r rules /tmp/redacted-pr
