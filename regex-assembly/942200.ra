@@ -19,6 +19,7 @@
 ##! - French addresses:                  999, rue d'Arlon
 ##! - faceted navigation list values:    ?brand=5432,5646,5380
 ##! - User-Agent version tokens:         iPhone11,2  /  Apple/Mac16,7
+##! - prose with a comma and apostrophes: Last year, the club's coach didn't agree
 
 ##!+ i
 
@@ -49,9 +50,11 @@
     \r\n\z
     ##!=>
   ##!<
-  ##! Balanced: comma followed by a quoted string (e.g. ,'value' or ,"value")
+  ##! Balanced: comma followed by a quoted string (e.g. ,'value', , 'value' or ,1' or ')
+  ##! At most one token without whitespace may sit between the comma and the
+  ##! opening quote, so prose such as `, the country's ... doesn't` is not matched
   ##!> assemble
-    {{comma-plus}}{{ticks-class}}
+    ,\s*[^\s)]*?{{ticks-class}}
     ##!=>
     {{not-ticks-class}}+{{ticks-class}}
     ##!=>
