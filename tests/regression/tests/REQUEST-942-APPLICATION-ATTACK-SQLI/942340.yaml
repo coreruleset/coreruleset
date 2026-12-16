@@ -204,3 +204,81 @@ tests:
         output:
           log:
             expect_ids: [942340]
+  - test_id: 12
+    desc: |
+      UNION ALL VALUES without a quote (numeric injection) must match at PL2.
+      decoded payload: 1 UNION ALL VALUES (CHAR(60),2)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20UNION%20ALL%20VALUES%20%28CHAR%2860%29%2C2%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942340]
+  - test_id: 13
+    desc: |
+      UNION VALUES with ROW() (MySQL 8) must match.
+      decoded payload: 1 UNION VALUES ROW(1,2)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20UNION%20VALUES%20ROW%281%2C2%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942340]
+  - test_id: 14
+    desc: |
+      Parenthesised VALUES operand with DISTINCT and non-space whitespace
+      must match.
+      decoded payload: 1 UNION<LF>DISTINCT<TAB>((VALUES (1)))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20UNION%0ADISTINCT%09%28%28VALUES%20%281%29%29%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942340]
+  - test_id: 15
+    desc: |
+      False positive: JavaScript identifier without a separator between
+      "union" and "values" must not match.
+      decoded payload: this.unionValues(x)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=this.unionValues%28x%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942340]
