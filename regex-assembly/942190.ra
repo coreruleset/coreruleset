@@ -56,6 +56,14 @@
   union[\w(\s]*?select
 ##!<
 
+##! UNION [ALL|DISTINCT] VALUES row constructor (SQLite, PostgreSQL, MariaDB,
+##! MySQL 8 VALUES ROW()). Only after a quote, optionally followed by closing
+##! parentheses, to avoid prose such as "European Union values (...)" at PL1.
+##! The unquoted form is in 942340 (PL2).
+##! (?:\([\s(]*)? matches any run of opening parentheses at constant
+##! backtracking cost (a repeated group would hit the PCRE match limit sooner).
+{{quotes}}[\s)]*union\s*(?:(?:all|distinct)\s*)?(?:\([\s(]*)?values\s*(?:row\s*)?\(
+
 \s*?exec.*?\Wxp_cmdshell
 \s*?execute.*?\Wxp_cmdshell
 \Wiif\s*?\(
