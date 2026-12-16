@@ -133,15 +133,6 @@ test_overrides:
     output:
       log:
         no_expect_ids: [933220]
-  - rule_id: 942190
-    test_ids: [59]
-    reason: |
-      The test uses match_regex on the ModSecurity "Pattern match" (v2) or
-      "Matched" (v3) log text to tell a real match from a PCRE limit error.
-      Coraza (RE2) has no match limit and its log line has neither text.
-    output:
-      log:
-        expect_ids: [942190]
   - rule_id: 944140
     test_ids: [3, 8]
     reason: "X_Filename request headers never reach Coraza on Caddy (absent from the audit log), as on nginx"

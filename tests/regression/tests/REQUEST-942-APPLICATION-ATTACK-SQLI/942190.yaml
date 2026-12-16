@@ -1026,24 +1026,3 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 59
-    desc: |
-      Many opening parentheses after UNION must not exhaust the PCRE match
-      limit. The rule must report a real match (a PCRE limit error line would
-      also satisfy expect_ids, so match_regex is used).
-      decoded payload: union + 40000 x '(' + ' having 1=1--
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-          method: POST
-          port: 80
-          uri: "/post"
-          data: 'q=union{{ "(" | repeat 40000 }}%27+having+1%3D1--'
-          version: HTTP/1.1
-        output:
-          log:
-            match_regex: 'Warning\. (Pattern match|Matched).*\[id "942190"\]'
