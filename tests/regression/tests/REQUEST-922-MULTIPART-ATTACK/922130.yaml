@@ -189,3 +189,31 @@ tests:
         output:
           log:
             no_expect_ids: [922130]
+  - test_id: 9
+    desc: Negative test - fix for issue no. 4992 matching header values.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Content-Type: multipart/form-data; boundary=WebKitFormBoundary7MA4YWxkTrZu0gW
+            Accept: "*/*"
+          method: POST
+          port: 80
+          uri: "/post"
+          version: "HTTP/1.1"
+          data: |
+              ------WebKitFormBoundary7MA4YWxkTrZu0gW
+              Content-Disposition: form-data; name="username"
+
+              alice
+              ------WebKitFormBoundary7MA4YWxkTrZu0gW
+              Content-Disposition: form-data; name="document"; filename="report:2026.pdf"
+              Content-Type: application/pdf
+
+
+              ------WebKitFormBoundary7MA4YWxkTrZu0gW--
+        output:
+          log:
+            no_expect_ids: [922130]
