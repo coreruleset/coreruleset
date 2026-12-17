@@ -1,6 +1,6 @@
 ---
 meta:
-  author: "csanders-git, azurit"
+  author: "csanders-git, azurit, Esad Cetiner"
   description: "Tests for 920202"
 rule_id: 920202
 tests:
@@ -34,6 +34,91 @@ tests:
           method: GET
           port: 80
           uri: "/get/index%2Epdf"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [920202]
+  - test_id: 3
+    desc: This should FAIL with rule 920202 (PL4)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            Range: "bytes=10-11, 20-21, 30-31, 40-41, 50-51, 60-61"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get/index.pdf;v=1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [920202]
+  - test_id: 4
+    desc: This should FAIL with rule 920202 (PL4)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            Range: "bytes=10-11, 20-21, 30-31, 40-41, 50-51, 60-61"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get/index.pdf;foo=bar"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [920202]
+  - test_id: 5
+    desc: This should FAIL with rule 920202 (PL4)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            Range: "bytes=10-11, 20-21, 30-31, 40-41, 50-51, 60-61"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get/index.pdf;"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [920202]
+  - test_id: 6
+    desc: This should FAIL with rule 920202 (PL4)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            Range: "bytes=10-11, 20-21, 30-31, 40-41, 50-51, 60-61"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get/index.pdf;a-b=1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [920202]
+  - test_id: 7
+    desc: This should FAIL with rule 920202 (PL4)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            Range: "bytes=10-11, 20-21, 30-31, 40-41, 50-51, 60-61"
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get/index.pdf;v=1.0"
           version: "HTTP/1.1"
         output:
           log:
