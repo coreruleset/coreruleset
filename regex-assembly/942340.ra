@@ -47,15 +47,18 @@
 
 in\s*?\(+\s*?select
 
+##! The operators are followed by one required space (or none after `||`/`&&`)
+##! because {{space_or_word_or_plus}} already matches any further spaces.
+##! Letting both match a run of spaces costs O(n^2) per start position and
+##! pushes the rule past the PCRE match limit.
 ##!> assemble
   ##!> assemble
     ##!=> logical_operators
-    {{space}}
+    \s
   ##!<
 
   ##!> assemble
     ##!=> alternative_logical_operators
-    {{optional_space}}
   ##!<
   ##!=>
   {{space_or_word_or_plus}}
