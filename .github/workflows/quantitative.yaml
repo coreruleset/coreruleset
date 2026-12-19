@@ -16,7 +16,8 @@ on:
 
 # Pin tool versions to prevent problems
 env:
-  GO_FTW_VERSION: '2.5.0'
+  # renovate: datasource=github-releases depName=coreruleset/go-ftw extractVersion=^v(?<version>.+)$
+  GO_FTW_VERSION: '2.7.0'
 
 permissions: {}
 jobs:
@@ -36,24 +37,27 @@ jobs:
       matrix:
         language: ["eng"]
         year: ["2023"]
-        size: ["10K"]
+        size: ["100K"]
     permissions:
       contents: read
     steps:
       - name: "Checkout repo"
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: "Checkout main repo"
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: coreruleset/coreruleset
-          ref: 'main'
+          # The commit the PR (or merge-queue group) is based on, not the
+          # moving `main` branch, so later changes on `main` aren't counted
+          # against this PR.
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           path: 'mainBranchFolder'
           persist-credentials: false
 
-      # Rule changes that only touch non-behavioral actions (tag/ver/msg/
+      # Rule changes that only touch non-behavioral actions (ver/msg/
       # logdata/capec) can't change which payloads match, so there's no point
       # spending CI minutes re-running the full corpus for them. Redact those
       # actions' values in both trees and diff what's left: if nothing
@@ -61,6 +65,8 @@ jobs:
       # handles single-line rules (e.g. the per-file PL0 skipAfter guards,
       # where id/phase/tag/ver/skipAfter all sit on one line) that a simple
       # "does the changed line start with a safe action" check would miss.
+      # `tag` is NOT redacted: ctl:ruleRemoveByTag and ctl:ruleRemoveTargetByTag
+      # select rules by tag, so a tag-only change can change matching.
       - name: "Detect whether rule changes can affect matching"
         id: detect-behavior-change
         run: |
@@ -68,10 +74,10 @@ jobs:
           cp -r mainBranchFolder/rules /tmp/redacted-main
           cp -r rules /tmp/redacted-pr
           find /tmp/redacted-main /tmp/redacted-pr -type f \
-            -exec sed -i -E "s/(tag|ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
+            -exec sed -i -E "s/(ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
 
           if diff -rq /tmp/redacted-main /tmp/redacted-pr > /dev/null; then
-            echo "Rule changes are metadata-only (tag/ver/msg/logdata/capec) — skipping quantitative tests"
+            echo "Rule changes are metadata-only (ver/msg/logdata/capec) — skipping quantitative tests"
             echo "behavior_changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "Rule changes affect matching behavior — running full quantitative tests"
@@ -89,7 +95,7 @@ jobs:
 
       - name: "Restore Cache"
         if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ftw/*.txt
           key: ${{ matrix.language }}_news_${{ matrix.year }}_${{ matrix.size }}-sentences.txt
@@ -119,6 +125,7 @@ jobs:
             -y "$YEAR" \
             -s "$SIZE" \
             --paranoia-levels 1,2,3,4 \
+            --max-concurrency "$(nproc)" \
             --compare-crs ./mainBranchFolder \
             -o json -f results.json || true
           # go-ftw exits non-zero when it detects regressions; that's our
@@ -207,7 +214,7 @@ jobs:
           {
             echo "📊 Quantitative tests skipped"
             echo
-            echo "🟢 The rule changes in this PR only touch \`tag\`/\`ver\`/\`msg\`/\`logdata\`/\`capec\` metadata, which can't affect matching behavior. Quantitative testing was skipped."
+            echo "🟢 The rule changes in this PR only touch \`ver\`/\`msg\`/\`logdata\`/\`capec\` metadata, which can't affect matching behavior. Quantitative testing was skipped."
           } > pr_comment.md
 
       - name: "Save PR number for comment workflow"
@@ -219,7 +226,7 @@ jobs:
 
       - name: "Upload comment artifact"
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quantitative-comment
           path: |
@@ -229,7 +236,7 @@ jobs:
 
       - name: "Cache Corpus file"
         if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.ftw/*.txt
           key: ${{ matrix.language }}_news_${{ matrix.year }}_${{ matrix.size }}-sentences.txt
