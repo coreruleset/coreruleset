@@ -1227,3 +1227,22 @@ tests:
         output:
           log:
             expect_ids: [932235]
+  - test_id: 70
+    desc: |
+      False Positive: Substring false positive matching `=Usermode` in Cookie
+      Taken from OpenAppSec waf-comparasion-project
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Cookie: DotMetrics.DeviceKey=DeviceID=; DotMetrics.UniqueUserIdentityCookie=UserID=9a7fdd1c-400f-49ce-82d0-7becbb8dfcda&Created=07/09/2024 12:05:48&UserMode=0&guid=2b934148-7b85-4b97-896f-d6c30078e61d&ver=1
+          method: GET
+          port: 80
+          uri: "/get"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932235]
