@@ -17,6 +17,11 @@
 ##!<
 
 ##! Main assembly
+##! Adjacent runs below never match the same characters, so a long run of
+##! symbols, dashes or spaces can only be split one way. Overlapping runs (for
+##! example `[^\w\s]+\s*?[\W\d]` or `[^\d]+[\w-]+[^\d]*`) cost O(n^2) or worse
+##! per start position and push the rule past the PCRE match limit. Each
+##! rewrite matches the same set of values as the original pattern.
 ##!> assemble
   {{quotes}}\s*?
   ##!=>
@@ -34,18 +39,18 @@
     \W*?{{quotes}}\d
     ##!=>
   ##!<
-  [^\w\s?]+\s*?[^\w\s]+\s*?{{quotes}}
-  [^\w\s]+\s*?[\W\d][^#]*#
-  [^\w\s]+\s*?[\W\d].*?--
+  [^\w\s?](?:[^\w\s?]*\s+)?[^\w\s]+\s*?{{quotes}}
+  [^\w\s][\W\d][^#]*#
+  [^\w\s][\W\d].*?--
   ##!> assemble
     ##!> assemble
       ##!=> operators
     ##!<
     ##!=>
-    \s[^\d]+[\w-]+[^\d]*\d
+    \s[^\d](?:[^\w\-]*[a-z_\-][^\d]*|[^\d]*\d[^\d]*)\d
   ##!<
 ##!<
 
 \^{{quotes}}
 {{quotes}}[^*]*\*\s*?\d
-[()\*<>%+-][\w-]+[^\w\s]+{{quotes}}[^,]
+[()\*<>%+-](?:[\w-]*\w|-)[^\w\s]+{{quotes}}[^,]
