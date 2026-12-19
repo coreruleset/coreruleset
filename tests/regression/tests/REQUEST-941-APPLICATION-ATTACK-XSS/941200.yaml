@@ -88,3 +88,20 @@ tests:
         output:
           log:
             expect_ids: [941200]
+  - test_id: 6
+    desc: "Microsoft vmlframe xss followed by repeated vmlframe text, which exceeds the PCRE match limit unless the leading .* is lazy"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Content-Type: "application/x-www-form-urlencoded"
+          uri: "/post"
+          data: "941200-6=%3Cv%3Avmlframe+src%3D%22javascript%3Aalert%281%29%22%3Evmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframevmlframe"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '\[id "941200"\][^\n]*\[msg "'
