@@ -849,3 +849,180 @@ tests:
         output:
           log:
             expect_ids: [942190]
+  - test_id: 50
+    desc: |
+      UNION VALUES row constructor after a quote and closing parentheses
+      (SQLite, PostgreSQL, MariaDB) must match.
+      decoded payload: 1')) UNION VALUES (1,2)--
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%27%29%29%20UNION%20VALUES%20%281%2C2%29--"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 51
+    desc: |
+      MySQL 8 VALUES statement with ROW() after a quote and a closing
+      parenthesis must match. The existing quoted UNION ALL branch does not
+      allow the parenthesis, so this exercises the new alternative.
+      decoded payload: 1') UNION ALL VALUES ROW(1,2)--
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%27%29%20UNION%20ALL%20VALUES%20ROW%281%2C2%29--"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 52
+    desc: |
+      False positive: English text with "Union values" followed by a
+      parenthesis must not match at PL1.
+      decoded payload: European Union values (democracy, freedom)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=European%20Union%20values%20%28democracy%2C%20freedom%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 53
+    desc: |
+      Empty inline comments between the keywords are removed by
+      t:removeCommentsChar without a space and must still match.
+      decoded payload: 1')/**/UNION/**/ALL/**/VALUES(1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%27%29%2F%2A%2A%2FUNION%2F%2A%2A%2FALL%2F%2A%2A%2FVALUES%281%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 54
+    desc: |
+      Parenthesised VALUES operand after a double quote must match.
+      decoded payload: 1") UNION (VALUES (1))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%22%29%20UNION%20%28VALUES%20%281%29%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 55
+    desc: |
+      DISTINCT, non-space whitespace and nested parentheses must match.
+      decoded payload: 1') UNION<LF>DISTINCT<TAB>((VALUES (1)))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%27%29%20UNION%0ADISTINCT%09%28%28VALUES%20%281%29%29%29"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 56
+    desc: |
+      UNION VALUES without a preceding quote is not detected by 942190
+      (PL1); it is covered by 942340 (PL2).
+      decoded payload: 1 UNION ALL VALUES (CHAR(60),2)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20UNION%20ALL%20VALUES%20%28CHAR%2860%29%2C2%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 57
+    desc: |
+      False positive: JavaScript identifier must not match.
+      decoded payload: this.unionValues(x)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=this.unionValues%28x%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 58
+    desc: |
+      False positive: method chain must not match.
+      decoded payload: a.union(values(b))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=a.union%28values%28b%29%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942190]
