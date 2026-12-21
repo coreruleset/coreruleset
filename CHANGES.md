@@ -14,6 +14,7 @@
 - Fix the tag list of rule 901181, the LTS gate for XML attribute inspection: `attack-php` and `attack-generic` are on no rule (the rules carry `attack-injection-php` and `attack-injection-generic`) and `attack-ssrf` and `language-ldap` (rule 921200) were missing, so on the LTS default 24 rules with an `XML://@*` target still inspected XML attributes (Shawn Leas)
 - Backport fix so rule 901370 only allows `+json` subtypes using the characters rule 920470 accepts (letters, digits, `.`, `_`, `-` and `+`); a type such as `application/foo!bar+json` is no longer added to `tx.allowed_request_content_type` and then flagged at PL1 (Anand Biju, cherry-pick of #4862)
 - Backport false positive fix for the Unix command `builtin`, which matched as a substring of words such as `builtin-dark-template`; it now needs a following space or separator like other commands (rules 932235, 932236, 932237, 932239, 932260) (Esad Cetiner, cherry-pick of #4791)
+- Backport fix for slow matching in rule 942370: runs of letters, dashes, symbols or spaces are now split only one way, so about 500 such characters before an injection no longer exceed the PCRE match limit and hide it (Felipe Zipitría, cherry-pick of #5044)
 
 ### v4.25.2 - 2026-10-02
 
