@@ -230,7 +230,9 @@ tests:
           log:
             expect_ids: [942370]
   - test_id: 13
-    desc: "classic SQL injection after a logical operator followed by a long run of dashes, which exceeds the PCRE match limit unless the run is split only one way"
+    desc: |
+      Classic SQL injection after a logical operator followed by a long run of dashes, which exceeds the PCRE match limit unless the run is split only one way.
+      Payload: ' and a, then "-" repeated 500 times, then ' or ''='
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -239,15 +241,18 @@ tests:
           headers:
             User-Agent: "OWASP CRS test agent"
             Host: "localhost"
+            Accept: "*/*"
             Content-Type: "application/x-www-form-urlencoded"
           uri: "/post"
-          data: "942370-13=%27+and+a--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+%27+or+%27%27%3D%27"
+          data: '942370-13=%27+and+a{{ "-" | repeat 500 }}+%27+or+%27%27%3D%27'
           version: "HTTP/1.1"
         output:
           log:
             match_regex: '\[id "942370"\][^\n]*\[msg "'
   - test_id: 14
-    desc: "classic SQL injection after a quote followed by a long run of symbols, which exceeds the PCRE match limit unless the run is split only one way"
+    desc: |
+      Classic SQL injection after a quote followed by a long run of symbols, which exceeds the PCRE match limit unless the run is split only one way.
+      Payload: ', then "!" repeated 500 times, then a ' or ''='
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -256,15 +261,18 @@ tests:
           headers:
             User-Agent: "OWASP CRS test agent"
             Host: "localhost"
+            Accept: "*/*"
             Content-Type: "application/x-www-form-urlencoded"
           uri: "/post"
-          data: "942370-14=%27%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21%21a+%27+or+%27%27%3D%27"
+          data: '942370-14=%27{{ "%21" | repeat 500 }}a+%27+or+%27%27%3D%27'
           version: "HTTP/1.1"
         output:
           log:
             match_regex: '\[id "942370"\][^\n]*\[msg "'
   - test_id: 15
-    desc: "classic SQL injection after a bracketed word followed by a long run of dashes, which exceeds the PCRE match limit unless the run is split only one way"
+    desc: |
+      Classic SQL injection after a bracketed word followed by a long run of dashes, which exceeds the PCRE match limit unless the run is split only one way.
+      Payload: (a, then "-" repeated 500 times, then a ' or ''='
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -273,9 +281,10 @@ tests:
           headers:
             User-Agent: "OWASP CRS test agent"
             Host: "localhost"
+            Accept: "*/*"
             Content-Type: "application/x-www-form-urlencoded"
           uri: "/post"
-          data: "942370-15=%28a--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------a+%27+or+%27%27%3D%27"
+          data: '942370-15=%28a{{ "-" | repeat 500 }}a+%27+or+%27%27%3D%27'
           version: "HTTP/1.1"
         output:
           log:
