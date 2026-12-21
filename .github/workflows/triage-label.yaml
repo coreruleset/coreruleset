@@ -1,0 +1,28 @@
+name: Label new issues for triage
+
+# default token permissions: none
+permissions: {}
+
+# Adds the `triage` label to every issue opened by someone who is not a
+# member of the coreruleset organization. Membership comes from the event's
+# `author_association`, so the job needs no token beyond the default one, and
+# it never reads the issue title or body.
+on:
+  issues:
+    types:
+      - opened
+
+jobs:
+  triage:
+    name: Add triage label
+    if: ${{ !contains(fromJSON('["OWNER", "MEMBER"]'), github.event.issue.author_association) }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Add the triage label
+        run: gh issue edit "$NUMBER" --repo "$REPO" --add-label triage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
