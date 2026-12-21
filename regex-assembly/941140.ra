@@ -19,15 +19,23 @@
 ##! - A declaration value stops at `;` and at `=`. A value that contains `=`
 ##!   is matched by the attempt that starts at that `=` instead, so nothing
 ##!   is lost, and an attempt never scans past the next `=`.
-##! - Keys and values may be empty, so that an attempt starting at an `=`
-##!   inside a value can always parse the rest of that value.
+##! - An attempt that starts at an `=` inside a value may need one declaration
+##!   with an empty key or an empty value to parse the rest of that value
+##!   (`a:=:;x:url(...)`, `a:b=c:;x:url(...)`). Only the first declaration may
+##!   have one, and only that declaration: in every other declaration both the
+##!   key and the value are non-empty, as on the previous expression. With empty
+##!   keys and values allowed everywhere, `:;` would be a 2-byte declaration,
+##!   and half as much padding would push the rule past the PCRE match limit.
+##! - The first declaration is optional only when its key or its value is
+##!   empty, so a declaration with both is read by the loop alone, never in two
+##!   ways.
 
 ##!+ i
 
 ##! A declaration key contains no `:` (name/value separator) or `=`.
-##!> define decl-key [^:=]*
+##!> define decl-key [^:=]
 ##! A declaration value runs up to the `;` separator or the next `=`.
-##!> define decl-value [^;=]*
+##!> define decl-value [^;=]
 
 ##!> assemble
   ##! start of input or a non-letter before the attribute name
@@ -36,9 +44,18 @@
   ##! attribute/property assignment, e.g. `style=`
   [a-z]*=
   ##!=>
+  ##! optional first declaration with an empty key (`:value;`, `:;`) or an
+  ##! empty value (`key:;`)
+  ##!> assemble
+    :{{decl-value}}*;
+    {{decl-key}}+:;
+  ##!<
+  ##!=>
+  ?
+  ##!=>
   ##! optional, lazily-matched list of `key:value;` declarations
-  (?:{{decl-key}}:{{decl-value}};)*?
+  (?:{{decl-key}}+:{{decl-value}}+;)*?
   ##!=>
   ##! the payload: a final `key:url(javascript`
-  {{decl-key}}:url\(javascript
+  {{decl-key}}*:url\(javascript
 ##!<

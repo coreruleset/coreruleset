@@ -266,7 +266,8 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [941140]
+            # A "PCRE limits exceeded" error line also carries [id "941140"], so assert on the match warning
+            match_regex: 'Warning\. .*\[id "941140"\]'
   - test_id: 17
     desc: |
       Payload after ordinary prose must be detected; with whitespace removed the prose is one long run of letters, which the attribute-name prefix must not rescan from every position
@@ -286,7 +287,8 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [941140]
+            # A "PCRE limits exceeded" error line also carries [id "941140"], so assert on the match warning
+            match_regex: 'Warning\. .*\[id "941140"\]'
   - test_id: 18
     desc: |
       Payload after 60 a=x: blocks with no ; must be detected; each attempt stops at the next = instead of scanning to the end
@@ -306,7 +308,8 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
-            expect_ids: [941140]
+            # A "PCRE limits exceeded" error line also carries [id "941140"], so assert on the match warning
+            match_regex: 'Warning\. .*\[id "941140"\]'
   - test_id: 19
     desc: |
       Ordinary prose with =, : and a benign url() must not match
@@ -327,3 +330,43 @@ tests:
         output:
           log:
             no_expect_ids: [941140]
+  - test_id: 20
+    desc: |
+      A value with = followed by an empty key must still be detected: the attempt at the = reads `:;` as its first declaration
+      Payload: style=a:=:;background:url(javascript:alert(1))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          uri: "/post"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Content-Type: application/x-www-form-urlencoded
+          data: "test=style%3Da%3A%3D%3A%3Bbackground%3Aurl%28javascript%3Aalert%281%29%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941140]
+  - test_id: 21
+    desc: |
+      A value with = followed by a key and an empty value must still be detected: the attempt at the = reads `c:;` as its first declaration
+      Payload: style=a:b=c:;background:url(javascript:alert(1))
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          uri: "/post"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Content-Type: application/x-www-form-urlencoded
+          data: "test=style%3Da%3Ab%3Dc%3A%3Bbackground%3Aurl%28javascript%3Aalert%281%29%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941140]
