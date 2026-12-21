@@ -15,6 +15,7 @@
 - Backport fix so rule 901370 only allows `+json` subtypes using the characters rule 920470 accepts (letters, digits, `.`, `_`, `-` and `+`); a type such as `application/foo!bar+json` is no longer added to `tx.allowed_request_content_type` and then flagged at PL1 (Anand Biju, cherry-pick of #4862)
 - Backport false positive fix for the Unix command `builtin`, which matched as a substring of words such as `builtin-dark-template`; it now needs a following space or separator like other commands (rules 932235, 932236, 932237, 932239, 932260) (Esad Cetiner, cherry-pick of #4791)
 - Backport fix for rule 942260 matching the spaces after `select` only once; a long run of spaces made the match cost quadratic, so on ModSecurity v2 the PCRE match limit was exceeded and a later `union select` in the same value went undetected (Felipe Zipitría, cherry-pick of #5046)
+- Backport fix for quadratic matching time in rule 941140: the regex now scans each attribute-name run and declaration value once, so a long value with no whitespace (ordinary text once `t:removeWhitespace` has run) or a long run of `name=` assignments no longer takes seconds to evaluate on ModSecurity; the rule matches everything it matched before (Felipe Zipitría, cherry-pick of #5003)
 
 ### v4.25.2 - 2026-10-02
 
