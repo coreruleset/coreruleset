@@ -97,12 +97,6 @@ test_overrides:
   - rule_id: 933220
     test_ids: [2, 4]
     reason: "Nginx ignore by default request header with invalid characters (like X_Filename or X.Filename)"
-  - rule_id: 942131
-    test_ids: [3, 5, 7]
-    reason: "v3 log bug, the first part of the chain always produces a log"
-    output:
-      log:
-        expect_ids: [942131]
   - rule_id: 944100
     test_ids: [11, 12, 15, 16]
     reason: "`REQUEST_BODY` is always present, and rule catches it in case of CT application/xml. A libmodsecurity3 plugin could solve this"
