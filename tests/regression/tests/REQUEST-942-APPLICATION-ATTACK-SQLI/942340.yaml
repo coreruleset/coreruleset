@@ -223,6 +223,8 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
+            # Not expect_ids: without the fix this rule only logs "PCRE limits exceeded",
+            # and that error line also carries [id "942340"]. Only a real match has [msg "...".
             match_regex: '\[id "942340"\][^\n]*\[msg "'
   - test_id: 13
     desc: |
@@ -243,6 +245,8 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
+            # Not expect_ids: without the fix this rule only logs "PCRE limits exceeded",
+            # and that error line also carries [id "942340"]. Only a real match has [msg "...".
             match_regex: '\[id "942340"\][^\n]*\[msg "'
   - test_id: 14
     desc: |
@@ -263,4 +267,6 @@ tests:
           version: "HTTP/1.1"
         output:
           log:
+            # Not expect_ids: without the fix this rule only logs "PCRE limits exceeded",
+            # and that error line also carries [id "942340"]. Only a real match has [msg "...".
             match_regex: '\[id "942340"\][^\n]*\[msg "'
