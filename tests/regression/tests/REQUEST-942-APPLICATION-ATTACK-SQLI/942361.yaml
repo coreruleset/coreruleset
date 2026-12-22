@@ -157,3 +157,24 @@ tests:
         output:
           log:
             expect_ids: [942361]
+  - test_id: 10
+    desc: |
+      Leading whitespace must not stop the anchored prefix from matching (942361 is edited by hand, it has no .ra file).
+      Payload: var=<12000 spaces>1 union select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'var={{ "+" | repeat 12000 }}1+union+select+1'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942361]
+            # ModSecurity v2 logs the rule id on a PCRE limit error too; that must not count as a match.
+            no_match_regex: '\[id "942361"\].*PCRE limits exceeded'

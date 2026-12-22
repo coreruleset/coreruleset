@@ -583,3 +583,81 @@ tests:
         output:
           log:
             expect_ids: [942362]
+  - test_id: 35
+    desc: |
+      Leading whitespace must not push the anchored keyword prefix past the PCRE match limit (ModSecurity v2).
+      Payload: var=<12000 spaces>1234 AS "foobar" FROM table
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'var={{ "+" | repeat 12000 }}1234+AS+%22foobar%22+FROM+table'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942362]
+            # ModSecurity v2 logs the rule id on a PCRE limit error too; that must not count as a match.
+            no_match_regex: '\[id "942362"\].*PCRE limits exceeded'
+  - test_id: 36
+    desc: |
+      A digit before the whitespace starts the "as ... from" match.
+      Payload: var=1 as foo from t
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=1+as+foo+from+t"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942362]
+  - test_id: 37
+    desc: |
+      A run of two or more whitespace characters after a letter starts the "as ... from" match.
+      Payload: var=foo<TAB><SPACE>as bar from t
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=foo%09+as+bar+from+t"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942362]
+  - test_id: 38
+    desc: |
+      A run of two or more whitespace characters at the start of the value starts the "as ... from" match.
+      Payload: var=<SPACE><SPACE>as bar from t
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=++as+bar+from+t"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942362]
