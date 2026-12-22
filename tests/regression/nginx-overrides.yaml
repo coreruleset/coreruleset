@@ -107,12 +107,6 @@ test_overrides:
     reason: "The problem here is how the rules tfunc works on nginx. Waiting for a decision here: https://github.com/coreruleset/coreruleset/issues/3376"
     output:
       expect_error: true
-  - rule_id: 942131
-    test_ids: [3, 5, 7]
-    reason: "v3 log bug, the first part of the chain always produces a log"
-    output:
-      log:
-        expect_ids: [942131]
   - rule_id: 944100
     test_ids: [11, 12, 15, 16]
     reason: "`REQUEST_BODY` is always present, and rule catches it in case of CT application/xml. A libmodsecurity3 plugin could solve this"
