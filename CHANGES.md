@@ -32,6 +32,7 @@
 - Backport fix for slow matching in rule 942370: runs of letters, dashes, symbols or spaces are now split only one way, so about 500 such characters before an injection no longer exceed the PCRE match limit and hide it (Felipe Zipitría, cherry-pick of #5044)
 - Backport performance fix for rule 941170: the `-moz-binding` branch used lazy `.*?`/`\W*?` gaps that made PCRE backtrack across long benign inputs (1.4-2.5x slower than v3.3); the gaps are now `\W*` and the regex is generated from `regex-assembly/941170.ra` (Felipe Zipitría and Max Leske, cherry-pick of #4493 and #4852)
 - Backport fix for quadratic matching time in rule 941140: the regex now scans each attribute-name run and declaration value once, so a long value with no whitespace (ordinary text once `t:removeWhitespace` has run) or a long run of `name=` assignments no longer takes seconds to evaluate on ModSecurity; the rule matches everything it matched before (Felipe Zipitría, cherry-pick of #5003)
+- Backport false positive fix for rule 913100: the scanner entry `BFAC` also matched hex IDs in ordinary User-Agents (`…CBFACA52…`); it is now `mazen160/bfac`, from the BFAC scanner's default User-Agent, because the `@pmFromFile` list on this branch cannot express word boundaries (Felipe Zipitría, cherry-pick of #5025)
 
 ### v4.25.2 - 2026-10-02
 
