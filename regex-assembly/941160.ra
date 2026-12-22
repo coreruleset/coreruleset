@@ -59,7 +59,31 @@
 
 
 ##!> assemble
-  (?:<\w[^\s/]*[\s/]|['\"](?:[^\s/]*[\s/])?)
+  ##! Both branches end at whitespace or `/`, where an attribute can start. Browsers
+  ##! treat a `/` that is not followed by `>` like whitespace between attributes, so
+  ##! `<x/onclick=alert(1)>` and `a"/onclick=alert(1)` run the handler. `/>` closes
+  ##! the tag, and the attribute list below must follow the `/` directly, so
+  ##! `<x/>onclick=` does not match.
+  ##!
+  ##! Skip from a tag start to the first whitespace or slash (start of attribute).
+  ##! Each run must be scanned once, not once per start position, or a long run of
+  ##! `"` or `<a` takes quadratic time (GHSA-96g6-4x2c-2fhw). So a run stops at the
+  ##! next tag start, a `<` followed by a word character (a later start that matches
+  ##! whenever the earlier one did), and a trailing run of `<` is allowed before the
+  ##! whitespace (`<a<< onclick=`).
+  ##! A tag name can also contain `<` followed by another character (SGML-like
+  ##! markup, `<a<!y onclick=alert(1)>`). The run crosses up to three of those.
+  ##! Keep the group bounded: PCRE2 records a backtracking point per repetition, so
+  ##! an unbounded group exceeds the match limit on a few hundred of them.
+  <\w[^\s/<]*(?:<+[^\w\s/<][^\s/<]*){0,3}<*[\s/]
+  ##! With more than three, the match starts at the fourth from the end and cannot
+  ##! check for the tag start before it. This is the only case where the branch
+  ##! matches without a `<` followed by a word character (`<!<!<!<!y onclick=`).
+  <[^\w\s/<][^\s/<]*(?:<+[^\w\s/<][^\s/<]*){3}<*[\s/]
+  ##! A quoted attribute value breaking out into a new attribute (`" onclick=`,
+  ##! `"/onclick=`, or `"onclick=` without a separator, which browsers also accept).
+  ##! The run stops at the next quote for the same reason.
+  ['\"](?:[^\s/'\"]*[\s/])?
   ##!=< html-properties-prefix
 ##!<
 

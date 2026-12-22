@@ -344,3 +344,227 @@ tests:
           log:
             # A "PCRE limits exceeded" error line also carries [id "941160"], so assert on the match warning
             match_regex: 'Warning\. .*\[id "941160"\]'
+  - test_id: 22
+    desc: |
+      Event handler after a tag whose name contains '<', e.g., abuse of SGML comment like syntax (`<!`, GHSA-96g6-4x2c-2fhw)
+      Payload: <x<!y onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%3C%21y%20onmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 23
+    desc: |
+      Event handler after quotes inside an attribute value (GHSA-96g6-4x2c-2fhw)
+      Payload: "a"b onfocus=alert(1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%22a%22b%20onfocus%3Dalert%281%29"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 24
+    desc: |
+      Event handler after a tag name ending in '<' (GHSA-96g6-4x2c-2fhw)
+      Payload: <x<< onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%3C%3C%20onmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 25
+    desc: |
+      Event handler after a '/' that follows a tag name; browsers treat the '/' like whitespace
+      Payload: <x/onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%2Fonmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 26
+    desc: |
+      Event handler after a '/' that follows a closing quote of an attribute value
+      Payload: a"/onfocus=alert(1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=a%22%2Fonfocus%3Dalert%281%29"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 27
+    desc: |
+      No match: '/>' closes the tag, so the event handler after it is text
+      Payload: <x/>onmouseover=alert(1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%2F%3Eonmouseover%3Dalert%281%29"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941160]
+  - test_id: 28
+    desc: |
+      No match: '/>' after a closing quote ends the tag, so the event handler after it is text
+      Payload: a"/>onfocus=alert(1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=a%22%2F%3Eonfocus%3Dalert%281%29"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941160]
+  - test_id: 29
+    desc: |
+      Event handler after a tag whose name contains three '<' followed by punctuation
+      Payload: <x<!<!<!y onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%3C%21%3C%21%3C%21y%20onmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 30
+    desc: |
+      Event handler after a tag whose name contains more than three '<' followed by punctuation
+      Payload: <x<!<!<!<!y onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3Cx%3C%21%3C%21%3C%21%3C%21y%20onmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 31
+    desc: |
+      Four '<' followed by punctuation match without a tag start: the run is only traced back three '<'
+      Payload: <!<!<!<!y onmouseover=alert(1)>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3C%21%3C%21%3C%21%3C%21y%20onmouseover%3Dalert%281%29%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A PCRE limit error line also carries the rule id, so assert the alert line instead of expect_ids.
+            match_regex: '\[id "941160"\][^\n]*\[msg "'
+  - test_id: 32
+    desc: |
+      No match: '<' followed by punctuation does not start a tag (HTML comment)
+      Payload: <!-- src=a.png -->
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=%3C%21--%20src%3Da.png%20--%3E"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941160]
+  - test_id: 33
+    desc: |
+      No match: '<' followed by punctuation does not start a tag (comparison)
+      Payload: a<=b style=1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: GET
+          port: 80
+          uri: "/get?body=a%3C%3Db%20style%3D1"
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941160]
