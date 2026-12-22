@@ -1,0 +1,48 @@
+---
+meta:
+  author: "Geunyii"
+  description: "Default list of compressed Content-Encoding values (tx.compressed_content_encodings)"
+rule_id: 901172
+tests:
+  - test_id: 1
+    desc: "Positive test: gzip is in the default list, so the response body rules are skipped"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "gzip"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            no_expect_ids: [950150]
+  - test_id: 2
+    desc: "Negative test: identity is not in the default list, so the response body rules run"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          port: 80
+          headers:
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Accept-Encoding: "gzip,deflate"
+            Accept-Language: "en-us,en;q=0.5"
+            Content-Type: "application/json"
+          method: "POST"
+          version: "HTTP/1.1"
+          uri: "/reflect"
+          data: |-
+            {"headers": {"Content-Type": "text/plain", "Content-Encoding": "identity"}, "body": "ViewStateException: Invalid viewstate detected."}
+        output:
+          log:
+            expect_ids: [950150]
