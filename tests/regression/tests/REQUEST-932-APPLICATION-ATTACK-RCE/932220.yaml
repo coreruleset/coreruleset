@@ -237,3 +237,175 @@ tests:
         output:
           log:
             expect_ids: [932220]
+  - test_id: 14
+    desc: |
+      Pipe straight into a root-level command
+      Payload: cmd=x|/nc -e /bin/sh x
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "cmd=x%7C%2Fnc%20-e%20%2Fbin%2Fsh%20x"
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: 'Warning\. .*\[id "932220"\]'
+  - test_id: 15
+    desc: |
+      Double pipe straight into a root-level command
+      Payload: cmd=x||/nc -e /bin/sh x
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "cmd=x%7C%7C%2Fnc%20-e%20%2Fbin%2Fsh%20x"
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: 'Warning\. .*\[id "932220"\]'
+  - test_id: 16
+    desc: |
+      Long run of whitespace after a pipe before a real payload must not exceed the PCRE match limit
+      Payload: cmd=a| then " " repeated 4000 times, then x;a|nc -e /bin/sh
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=a%7C{{ "%20" | repeat 4000 }}x%3Ba%7Cnc%20-e%20%2Fbin%2Fsh'
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: 'Warning\. .*\[id "932220"\]'
+  - test_id: 17
+    desc: |
+      False positive: a pipe and a slash in plain text
+      Payload: cmd=red|/blue/ and green
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "cmd=red%7C%2Fblue%2F%20and%20green"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932220]
+  - test_id: 18
+    desc: |
+      Brace group after a pipe and whitespace, with a variable assignment before the command
+      Payload: cmd=x| { V=a sh -c id; }
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=x%7C%20%7B%20V%3Da%20sh%20-c%20id%3B%20%7D'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932220]
+  - test_id: 19
+    desc: |
+      Long run of quotes after a pipe before a real payload must not exceed the PCRE match limit
+      Payload: cmd=a| then "'" repeated 8000 times, then x;a|nc -e /bin/sh
+      The assertion is a match warning: a "PCRE limits exceeded" error also logs [id "932220"].
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=a%7C{{ "%27" | repeat 8000 }}x%3Ba%7Cnc%20-e%20%2Fbin%2Fsh'
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: 'Warning\. .*\[id "932220"\]'
+  - test_id: 20
+    desc: |
+      Brace group in a subshell after a pipe, with a variable assignment before the command
+      Payload: cmd=x|( { V=a sh -c id; } )
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=x%7C%28%20%7B%20V%3Da%20sh%20-c%20id%3B%20%7D%20%29'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932220]
+  - test_id: 21
+    desc: |
+      Line break (CRLF) after a pipe and a space, before the command
+      Payload: cmd=x| \r\nnc -e /bin/sh
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=x%7C%20%0D%0Anc%20-e%20%2Fbin%2Fsh'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932220]
+  - test_id: 22
+    desc: |
+      Pipe with stderr (|&), a space and a newline before the command
+      Payload: cmd=x|& \nnc -e /bin/sh
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'cmd=x%7C%26%20%0Anc%20-e%20%2Fbin%2Fsh'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932220]
