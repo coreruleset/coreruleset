@@ -804,3 +804,323 @@ tests:
         output:
           log:
             expect_ids: [942190]
+  - test_id: 48
+    desc: |
+      `xp_cmdshell` after a non-word character matches without `exec` before it.
+      decoded payload: 1;sp_configure 'xp_cmdshell',1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%3Bsp_configure%20%27xp_cmdshell%27%2C1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 49
+    desc: |
+      `xp_cmdshell` about 120 KB after `exec` must match. The rule matches
+      `xp_cmdshell` on its own, so the distance from `exec` does not count against
+      the PCRE match limit of the modsec2-apache and modsec3-nginx test containers
+      (100000; a scan from `exec` to `xp_cmdshell` exceeds it, Coraza has no match
+      limit). Asserts a real match, not the limit-exceeded error line.
+      decoded payload: "exec ", then "a " repeated 60000 times, then "xp_cmdshell"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q=exec+{{ "a+" | repeat 60000 }}xp_cmdshell'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: 'id[" :]+942190.*Matched Data: '
+  - test_id: 50
+    desc: |
+      Guards behaviour that must not change: a word starting with `s` between
+      `select` and `user(` must not stop the match.
+      decoded payload: select 1,logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=select%201%2Clogged_in_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 51
+    desc: |
+      `xp_cmdshell` preceded by a word character is not matched.
+      decoded payload: flags=noxp_cmdshell_audit
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "flags=noxp_cmdshell_audit"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 52
+    desc: |
+      Guards behaviour that must not change: `union(select` is still matched.
+      decoded payload: 1 union(select 1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20union%28select%201%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 53
+    desc: |
+      A word that starts with `u` between `union` and `select` is matched, as long
+      as the word is not `union`.
+      decoded payload: 1 union useless select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20union%20useless%20select%201"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 54
+    desc: |
+      `select` followed by about 50 KB before `logged_in_user(` must match. A
+      `select.*?` scan exceeds the PCRE match limit of the modsec2-apache and
+      modsec3-nginx test containers (100000) here; asserts a real match, not the
+      limit-exceeded error line.
+      The payload ends in `logged_in_user(`, which only the `select ... user(` branch
+      matches (`user(` alone is matched after a word boundary only).
+      decoded payload: "select ", then "x " repeated 25000 times, then "logged_in_user()"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q=select+{{ "x+" | repeat 25000 }}logged_in_user()'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: 'id[" :]+942190.*Matched Data: '
+  - test_id: 55
+    desc: |
+      Guards behaviour that must not change: a nested word-start `select` takes over
+      the match.
+      decoded payload: select 1,(select logged_in_user())
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=select%201%2C%28select%20logged_in_user%28%29%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 56
+    desc: |
+      Guards behaviour that must not change: words that start like `select` between
+      `select` and `user(` do not stop the match.
+      decoded payload: select sel,sele,selec from t where a=logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=select%20sel%2Csele%2Cselec%20from%20t%20where%20a%3Dlogged_in_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 57
+    desc: |
+      `xp_cmdshell` at the start of the value matches.
+      decoded payload: xp_cmdshell 'dir'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=xp_cmdshell%20%27dir%27"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 58
+    desc: |
+      A comment between `union` and `select` that contains a `u`. The rule removes
+      only the comment characters, so the value reads `unionuselect`.
+      decoded payload: t1 a, t2 b, t3 c where a.x=b.x union/*u*/select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=t1%20a%2C%20t2%20b%2C%20t3%20c%20where%20a.x%3Db.x%20union%2F%2Au%2A%2Fselect%201"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 59
+    desc: |
+      A word between `union` and `select` that shares the first three letters of
+      `union` is matched.
+      decoded payload: 1 union unit select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20union%20unit%20select%201"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 60
+    desc: |
+      Negative test: `union` followed by a word that starts with `u`, without
+      `select`.
+      decoded payload: 1 union useless 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20union%20useless%201"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 61
+    desc: |
+      `system_user()` is matched on its own, without `select` before it.
+      decoded payload: system_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=system_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 62
+    desc: |
+      `session_user ()` is matched on its own, with whitespace before the bracket.
+      decoded payload: 1 or session_user ()=1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1%20or%20session_user%20%28%29%3D1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 63
+    desc: |
+      Negative test: `system_user` inside a longer word, without `select`.
+      decoded payload: filesystem_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=filesystem_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]

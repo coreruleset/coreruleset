@@ -5,6 +5,13 @@
 
 ##!> define quotes [\"'`]
 
+##! Characters allowed between `union` and `select`, without `u`, and the same
+##! set without the next letter of `union`.
+##!> define union-gap [\s(0-9_a-tv-z]
+##!> define union-gap-not-n [\s(0-9_a-mo-tv-z]
+##!> define union-gap-not-i [\s(0-9_a-hj-tv-z]
+##!> define union-gap-not-o [\s(0-9_a-np-tv-z]
+
 ##!> assemble
   {{quotes}}
   ##!=>
@@ -34,6 +41,8 @@
     current_user
     database
     schema
+    session_user
+    system_user
     user
     ##!=>
     \s*?\(
@@ -51,11 +60,58 @@
     \s*?{{quotes}}
   ##!<
 
-  select.*?\w?user\(
+  ##! `select ... user(`: the text between them must not contain another `select`
+  ##! that starts a word, so each start position is scanned only up to the next one
+  ##! (a later `select` matches whenever an earlier one did). Without this, a long
+  ##! run of `select x` takes quadratic time. The text is split into chunks at
+  ##! every `s` and `u`: an `s` inside a word is allowed, an `s` at a word start must
+  ##! not be followed by `elect`, and `user(` is tried at the start of each chunk.
+  ##! Each chunk costs about 4 PCRE match-limit units (6 when it is an `s` at a word
+  ##! start) and about 3 levels of backtracking depth (recursion on PCRE1), so a
+  ##! match is cheap when the gap has few `s` or `u` and costs more than `.*?`
+  ##! (about 3 units per character, constant depth) when it is dense with them;
+  ##! when the branch fails, giving back the runs costs 4-5 units per character.
+  ##! With `.` matching newlines (as in every engine CRS supports), this matches
+  ##! exactly the same inputs as `select.*?\w?user\(`.
+  select[^su]*(?:u[^su]*|\Bs[^su]*|\bs(?:[^esu][^su]*|e(?:[^lsu][^su]*|l(?:[^esu][^su]*|e(?:[^csu][^su]*|c(?:[^stu][^su]*)?)?)?)?)?)*?user\(
   union\sselect\s@
-  union[\w(\s]*?select
+  ##! `union ... select`: the text between them must not contain another `union`
+  ##! that starts a word, so each start position is scanned only up to the next one
+  ##! (a later `union` matches whenever an earlier one did). Without this, a long
+  ##! run of `union x` takes quadratic time. This matches the same inputs as
+  ##! `union[\s(\w]*?select`: UNION [ALL|DISTINCT] SELECT, `union(select`, and
+  ##! comment-split forms such as `union/*u*/select` (the rule removes only the
+  ##! comment characters, so the `u` stays).
+  ##! The text is a run without `u`, then any number of chunks. Each chunk starts
+  ##! at a `u` and is one of the lines below.
+  ##! Cost: about 3 PCRE match-limit units per character between the two words
+  ##! (`[\s(\w]*?` costs 1), and 2 to 3 levels of backtracking depth per `u`.
+  ##!> assemble
+    union{{union-gap}}*?(?:
+    ##!=>
+    ##! A `u` inside a word.
+    \Bu{{union-gap}}*?
+    ##! A `u` that starts a word, when the word differs from `union` at its
+    ##! second, third, fourth or fifth letter.
+    \bu{{union-gap-not-n}}{{union-gap}}*?
+    \bun{{union-gap-not-i}}{{union-gap}}*?
+    \buni{{union-gap-not-o}}{{union-gap}}*?
+    \bunio{{union-gap-not-n}}{{union-gap}}*?
+    ##! A `u` that starts a word, when the next chunk or `select` follows before
+    ##! the word can become `union`.
+    \bu
+    \bun
+    \buni
+    \bunio
+    ##!=>
+    )*?select
+    ##!=>
+  ##!<
 ##!<
 
-\s*?exec.*?\Wxp_cmdshell
-\s*?execute.*?\Wxp_cmdshell
+##! `xp_cmdshell` at the start of the value or after a non-word character. No
+##! `exec` is required before it: a form such as `exec.*?\Wxp_cmdshell` scans to
+##! the end of the value from every `exec`, which takes quadratic time. Rule
+##! 942470 (PL2) also matches `xp_cmdshell`.
+\bxp_cmdshell
 \Wiif\s*?\(
