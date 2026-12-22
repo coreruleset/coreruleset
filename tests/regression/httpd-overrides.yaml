@@ -19,3 +19,9 @@ test_overrides:
       status: 200
       log:
         no_expect_ids: [920380]
+  - rule_id: 932120
+    test_ids: [7]
+    reason: ModSecurity v2 before 2.9.14 does not apply ctl:ruleRemoveTargetByTag, so the 901181 gate has no effect and XML attribute values are still inspected
+    output:
+      log:
+        expect_ids: [932120]

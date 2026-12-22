@@ -8477,3 +8477,25 @@ tests:
         output:
           log:
             expect_ids: [944130]
+  - test_id: 419
+    desc: 'XML attribute value with entity-encoded com.opensymphony.xwork2 is still inspected with the LTS default tx.crs_xml_attr_inspect=0 (901181 must not strip 944 rules)'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: 'OWASP CRS test agent'
+            Host: 'localhost'
+            Content-Type: 'application/xml'
+            # Test-only header: rule 900512 (added to crs-setup.conf by
+            # tests/docker-compose.yml) sets tx.crs_xml_attr_inspect=0 when it is
+            # '0', overriding the test default of 1 (900511), so this test runs
+            # with the LTS default and exercises the 901181 gate.
+            X-CRS-Test-XML-Attr-Inspect: '0'
+          uri: '/post'
+          data: '<?xml version="1.0"?><r><a x="com&#46;opensymphony&#46;xwork2&#46;ActionContext">ok</a></r>'
+          version: 'HTTP/1.1'
+        output:
+          log:
+            expect_ids: [944130]
