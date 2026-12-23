@@ -6,11 +6,6 @@
 [';]--
 --\s
 --[^-\w.]+?-
-##! Two or more dashes at the end of the value, after a character that cannot
-##! occur in a token (`1)--`, `admin')--`, `1 or 1=1---`). Values made only of
-##! `[\w.-]` (tokens, IDNA host names, slugs) cannot match. `[\w.]` excludes `-`
-##! so that it cannot overlap the dash run, which keeps PCRE from backtracking.
-[^\w.-][\w.]*-{2,}$
 ##! MySQL `#` comment, which runs to the end of the line: a `#` preceded by a
 ##! character other than `&` (so that HTML numeric entities such as `&#39;` do
 ##! not match) or `-`, with whitespace somewhere after it (`' or 1=1# `). A `#`
