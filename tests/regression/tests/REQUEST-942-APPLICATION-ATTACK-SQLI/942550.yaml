@@ -934,3 +934,59 @@ tests:
         output:
           log:
             expect_ids: [942550]
+  - test_id: 52
+    desc: |
+      False Positive: JSON-encoded empty array in a JSON setting (WordPress Customizer)
+      decoded payload: customized={"header_socials":"[]"}
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "customized=%7B%22header_socials%22%3A%22%5B%5D%22%7D"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942550]
+  - test_id: 53
+    desc: |
+      False Positive: JSON-encoded empty object in a JSON setting
+      decoded payload: settings={"widget_areas":"{}","menus":"[]"}
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "settings=%7B%22widget_areas%22%3A%22%7B%7D%22%2C%22menus%22%3A%22%5B%5D%22%7D"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942550]
+  - test_id: 54
+    desc: |
+      An empty JSON literal after a PostgreSQL operator is still detected
+      decoded payload: x' @> '{}'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?var=x%27%20%40%3E%20%27%7B%7D%27"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942550]
