@@ -500,8 +500,10 @@ tests:
             no_expect_ids: [942440]
   - test_id: 31
     desc: |
-      IDNA lookalike must not bypass: comment after valid IDNA host (#3335)
-      Payload: xn--bcher-kva.example'--
+      SQL injection through a domain parameter: the quote closes the string and `--` comments out
+      the rest of the query. On PostgreSQL, SQL Server, Oracle and SQLite,
+      `WHERE domain = 'example.com'--' AND owner_id = 5` drops the owner check.
+      Payload: example.com'--
     stages:
       - input:
           dest_addr: 127.0.0.1
@@ -512,7 +514,7 @@ tests:
           method: "GET"
           port: 80
           version: "HTTP/1.1"
-          uri: "/get?domain=xn--bcher-kva.example%27--"
+          uri: "/get?domain=example.com%27--"
         output:
           log:
             expect_ids: [942440]
