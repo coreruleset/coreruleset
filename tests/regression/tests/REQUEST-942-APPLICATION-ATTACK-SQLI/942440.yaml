@@ -730,3 +730,118 @@ tests:
         output:
           log:
             no_expect_ids: [942440]
+  - test_id: 44
+    desc: |
+      SQL comment `--+-` after a numeric value, without a quote before it.
+      `+` decodes to a space, so the `--\s` branch matches.
+      Payload (decoded): 1 -- -
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1%20--+-"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 45
+    desc: |
+      SQL comment `--+-` after breaking out of a parenthesised string, `(' ... ')`.
+      `)` directly precedes `--`, so the `[';]--` branch does not apply; `--\s` matches.
+      Payload (decoded): admin')-- -
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?user=admin%27)--+-"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 46
+    desc: |
+      SQL comment `--` followed by a newline.
+      Payload (decoded): 1--<LF>-
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1--%0A-"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 47
+    desc: |
+      SQL comment `--` followed by a vertical tab, which `\s` does not cover in every engine;
+      the compiled regex lists `\x0b` explicitly.
+      Payload (decoded): 1--<VT>-
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1--%0B-"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 48
+    desc: |
+      SQL comment `--` followed by a character that is neither a word character, `.` nor `-`,
+      then `-`; exercises the `--[^-\w.]+?-` branch.
+      Payload (decoded): 1)--#-
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1)--%23-"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 49
+    desc: |
+      SQL comment `--+` in a JSON body, where `+` is not form-decoded by the body parser;
+      t:urlDecodeUni turns it into a space, so `--\s` matches.
+      Payload: {"id":"1)--+"}
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+            Content-Type: "application/json"
+          method: "POST"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/post"
+          data: '{"id":"1)--+"}'
+        output:
+          log:
+            expect_ids: [942440]
