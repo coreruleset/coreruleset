@@ -845,3 +845,164 @@ tests:
         output:
           log:
             expect_ids: [942440]
+  - test_id: 50
+    desc: |
+      SQL comment `--` at the end of the value after closing a parenthesis, without a quote.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1)--"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 51
+    desc: |
+      SQL comment `--` at the end of the value after breaking out of `(' ... ')`.
+      `)` and not `'` directly precedes `--`, so `[';]--` does not apply.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?user=admin%27)--"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 52
+    desc: |
+      SQL comment `--` at the end of a tautology in a numeric context.
+      Payload: 1 or 1=1--
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1%20or%201%3D1--"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 53
+    desc: |
+      Run of three dashes at the end of the value: a comment on PostgreSQL, SQLite, MSSQL and Oracle.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?user=admin(---"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 54
+    desc: |
+      Run of three dashes at the end of a tautology in a numeric context.
+      Payload: 1 or 1=1---
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?id=1%20or%201%3D1---"
+        output:
+          log:
+            expect_ids: [942440]
+  - test_id: 55
+    desc: |
+      False positive against a base64url session cookie that ends in `--`.
+      A value made only of `[\w.-]` cannot match the end-of-value dash branch.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+            Cookie: "session=q9Xf3LkPz0RtYbVw8NcA1sJe7HuGmKd2Ii5OoTnZyBx--"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get"
+        output:
+          log:
+            no_expect_ids: [942440]
+  - test_id: 56
+    desc: |
+      False positive against a base64url token that ends in a run of three dashes.
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?state=Zm9vYmFyYmF6cXV4X2NvcnJ1bGVzZXQ---"
+        output:
+          log:
+            no_expect_ids: [942440]
+  - test_id: 57
+    desc: |
+      False positive against e-mail address on the IDNA/Punycode TLD `.xn--p1ai` (#3335)
+      Payload: foobar@xn--80ak6aa92e.xn--p1ai
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?email=foobar%40xn--80ak6aa92e.xn--p1ai"
+        output:
+          log:
+            no_expect_ids: [942440]
+  - test_id: 58
+    desc: |
+      False positive against a URL whose last parameter is a token with dashes inside it that ends in `--`.
+      Only the dash-free run directly before the final dashes counts, so this does not match.
+      Payload: https://app.example.com/callback?code=Ab3-x_Yz9Qr--
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: "GET"
+          port: 80
+          version: "HTTP/1.1"
+          uri: "/get?redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback%3Fcode%3DAb3-x_Yz9Qr--"
+        output:
+          log:
+            no_expect_ids: [942440]
