@@ -207,3 +207,35 @@ tests:
         output:
           log:
             expect_ids: [913100]
+  - test_id: 13
+    desc: "Detect BFAC (Backup File Artifacts Checker) by its default user agent"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "BFAC 1.5 (https://github.com/mazen160/bfac)"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [913100]
+  - test_id: 14
+    desc: "False positive: 'bfac' inside a hex device ID in a Baidu browser user agent is not the BFAC scanner"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "Mozilla/5.0 (Linux; U; Android 2.3.5; zh-cn; A209 Build/GRJ90) AppleWebKit/530.17 (KHTML, like Gecko) FlyFlow/2.3 Version/4.0 Mobile Safari/530.17 baidubrowser/042_41.82.3.2_902A/1000346d/BE4726B724D7F6CCBA345CBFACA52008|"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [913100]

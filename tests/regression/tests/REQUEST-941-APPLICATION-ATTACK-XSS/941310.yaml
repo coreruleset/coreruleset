@@ -241,3 +241,252 @@ tests:
         output:
           log:
             expect_ids: [941310]
+  - test_id: 14
+    desc: |
+      GHSA-gcqw-prm8-pp9m: negative test, closing tag start followed by another "<" and no closing bracket
+      Payload: test=<a\xbe</x<
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%2Fx%3C
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 15
+    desc: |
+      GHSA-gcqw-prm8-pp9m: negative test, US-ASCII closing tag start followed by another \xbc and no closing bracket
+      Payload: test=\xbca\xbe\xbc/x\xbc
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=\xbca\xbe\xbc%2Fx\xbc
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 16
+    desc: |
+      GHSA-gcqw-prm8-pp9m: negative test, closing tag start with no bracket after it
+      Payload: test=<a\xbe</x
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%2Fx
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 17
+    desc: |
+      Negative test, UTF-8 HTML with two tags: a closing tag followed by another tag is not enough
+      Payload: test=<p>Grüße</p><p>Hallo</p>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Cp%3EGr%C3%BC%C3%9Fe%3C%2Fp%3E%3Cp%3EHallo%3C%2Fp%3E
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 18
+    desc: |
+      Negative test, UTF-8 HTML with CJK text and two tags
+      Payload: test=<p>价格</p><p>x</p>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Cp%3E%E4%BB%B7%E6%A0%BC%3C%2Fp%3E%3Cp%3Ex%3C%2Fp%3E
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 19
+    desc: |
+      Negative test, Russian text without HTML ("в москве 60 км/ч, 5 мин")
+      Payload: test=в москве 60 км/ч, 5 мин
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%D0%B2%20%D0%BC%D0%BE%D1%81%D0%BA%D0%B2%D0%B5%2060%20%D0%BA%D0%BC%2F%D1%87%2C%205%20%D0%BC%D0%B8%D0%BD
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
+  - test_id: 20
+    desc: |
+      Open tag after a second "<", closing tag with a US-ASCII closing bracket
+      Payload: test=<<a\xbe</x\xbe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3C%3Ca\xbe%3C%2Fx\xbe
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941310]
+  - test_id: 21
+    desc: |
+      US-ASCII open tag after a second \xbc, closing tag with a plain closing bracket
+      Payload: test=\xbc\xbca>\xbc/x>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=\xbc\xbca%3E\xbc%2Fx%3E
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941310]
+  - test_id: 22
+    desc: |
+      Whitespace between "<" and "/" in the closing tag
+      Payload: test=<a\xbe< /x\xbe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%20%2Fx\xbe
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941310]
+  - test_id: 23
+    desc: |
+      Another opening bracket inside the closing tag, before its closing bracket
+      Payload: test=\xbcscript\xbealert(1)\xbc/script \xbcx\xbe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=\xbcscript\xbealert(1)\xbc%2Fscript%20\xbcx\xbe
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941310]
+  - test_id: 24
+    desc: |
+      400 other opening brackets inside the closing tag, before its closing bracket
+      Payload: test=<a\xbe</x and a space, then "<a " repeated 400 times, then \xbe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%2Fx%20{{ "%3Ca%20" | repeat 400 }}\xbe
+          version: "HTTP/1.1"
+        output:
+          log:
+            # A real match, not only the rule ID: a PCRE match-limit error also logs the ID.
+            # "Warning. " is in the match line of all three engines and not in the error line.
+            match_regex: 'Warning\. .*\[id "941310"\]'
+  - test_id: 25
+    desc: |
+      65 groups of other opening brackets after the closing tag start match without a closing bracket (bound of the repeated group)
+      Payload: test=<a\xbe</x then "<a" repeated 65 times
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%2Fx{{ "%3Ca" | repeat 65 }}
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941310]
+  - test_id: 26
+    desc: |
+      Negative test, 64 groups of other opening brackets after the closing tag start and no closing bracket
+      Payload: test=<a\xbe</x then "<a" repeated 64 times
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: test=%3Ca\xbe%3C%2Fx{{ "%3Ca" | repeat 64 }}
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941310]
