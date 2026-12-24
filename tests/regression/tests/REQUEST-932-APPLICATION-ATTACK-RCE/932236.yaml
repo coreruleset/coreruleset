@@ -2291,3 +2291,22 @@ tests:
         output:
           log:
             expect_ids: [932236]
+  - test_id: 128
+    desc: |
+      True positive: quoted ls with output redirected
+      Decoded Payload: ;'lsmod'&>out
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: localhost
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'code=%3B%27lsmod%27%26%3Eout'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932236]
