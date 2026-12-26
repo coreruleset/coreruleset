@@ -204,3 +204,43 @@ tests:
         output:
           log:
             expect_ids: [930150]
+  - test_id: 11
+    desc: "False Negative: Normal request accessing index.php"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Accept-Encoding: gzip,deflate
+            Accept-Language: en-us,en;q=0.5
+            Host: localhost
+            Keep-Alive: "300"
+            Proxy-Connection: keep-alive
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/index.php"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [930150]
+  - test_id: 12
+    desc: "Known False Positive: ServLet Session ID in URL"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Accept-Encoding: gzip,deflate
+            Accept-Language: en-us,en;q=0.5
+            Host: localhost
+            Keep-Alive: "300"
+            Proxy-Connection: keep-alive
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/index.php;session_id=1234"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [930150]
