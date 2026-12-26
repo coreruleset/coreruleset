@@ -116,3 +116,37 @@ tests:
         output:
           log:
             expect_ids: [933130]
+  - test_id: 8
+    desc: 'fix issue 5063 for zero-width spaces in php-variables.data'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: 'OWASP CRS test agent'
+            Host: 'localhost'
+            Content-Type: 'application/xml'
+          uri: '/post'
+          data: '<?xml version="1.0"?><root><a probe="$php_errormsg;"></a></root>'
+          version: 'HTTP/1.1'
+        output:
+          log:
+            expect_ids: [933130]
+  - test_id: 9
+    desc: 'fix issue 5063 for zero-width spaces in php-variables.data'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: 'OWASP CRS test agent'
+            Host: 'localhost'
+            Content-Type: 'application/xml'
+          uri: '/post'
+          data: '<?xml version="1.0"?><root><a probe="$http_response_header;"></a></root>'
+          version: 'HTTP/1.1'
+        output:
+          log:
+            expect_ids: [933130]
