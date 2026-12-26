@@ -1,0 +1,423 @@
+---
+meta:
+  author: "Felipe Zipitria"
+  description: SQL Tautology
+rule_id: 942134
+tests:
+  - test_id: 1
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=11!=1"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 2
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1!=11"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 3
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=11!=11"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 4
+    desc: |
+      SQL Injection Attack: SQL Tautology
+      Payload: a=1 is not 2
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%20is%20not%202"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 5
+    desc: |
+      SQL Injection Attack: SQL Tautology negative
+      Payload: a=1 is not 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%20is%20not%201"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 6
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          uri: "/post"
+          data: "a='1' not regexp '2'"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 7
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          uri: "/post"
+          data: "a='1' not regexp '1'"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 8
+    desc: |
+      Tautology in the first argument, equal operands in the last one
+      Payload: a=1!=2&b=s<>s
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%21%3D2&b=s%3C%3Es"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 9
+    desc: |
+      Equal operands in the first argument, tautology in the last one
+      Payload: a=s<>s&b=1!=2
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=s%3C%3Es&b=1%21%3D2"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 10
+    desc: |
+      No tautology in multiple arguments
+      Payload: a=s<>s&b=1 is not 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=s%3C%3Es&b=1%20is%20not%201"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 11
+    desc: |
+      Operands with underscores must not collide
+      Payload: a=a_b!=a_c
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a_b%21%3Da_c"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 12
+    desc: |
+      Operands differing only in case are not equal
+      Payload: a=A<>a
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=A%3C%3Ea"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 13
+    desc: 'GHSA: 942131 payload via XML attribute injection (verifies XML://@* coverage)'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: 'OWASP CRS test agent'
+            Host: 'localhost'
+            Content-Type: 'application/xml'
+          uri: '/post'
+          data: '<?xml version="1.0"?><root><a probe="11!=1"></a></root>'
+          version: 'HTTP/1.1'
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 14
+    desc: |
+      Operands differing only in case, followed by an argument with equal operands
+      Payload: a=A<>a&b=s<>s
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=A%3C%3Ea&b=s%3C%3Es"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 15
+    desc: |
+      Several pairs differing only in case, followed by an argument with equal operands
+      Payload: a=A!=a&b=Bb!=bB&c=d!=d
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=A%21%3Da&b=Bb%21%3DbB&c=d%21%3Dd"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 16
+    desc: |
+      is not: operands differing only in case, followed by an argument with equal operands
+      Payload: a=abc is not ABC&b=q is not q
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=abc%20is%20not%20ABC&b=q%20is%20not%20q"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 17
+    desc: |
+      Equal operands, followed by an argument with operands differing only in case
+      Payload: a=s<>s&b=A<>a
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=s%3C%3Es&b=A%3C%3Ea"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 18
+    desc: |
+      Operands differing only in case in an argument name, equal operands in a value
+      Payload: argument "A<>a" with value "1", argument "b" with value "s<>s"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?A%3C%3Ea=1&b=s%3C%3Es"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 19
+    desc: |
+      Longer operands differing only in case
+      Payload: a=abc!=ABC
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=abc%21%3DABC"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 20
+    desc: |
+      Equal operands in every argument
+      Payload: a=s<>s&b=t<>t
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=s%3C%3Es&b=t%3C%3Et"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 21
+    desc: |
+      Equal operands
+      Payload: a=1!=1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%21%3D1"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 22
+    desc: |
+      Unequal operands inside an executable comment
+      Payload: a=1 or /*! 1!=2 */
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%20or%20%2F%2A%21%201%21%3D2%20%2A%2F"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 23
+    desc: |
+      Unequal operands after an unterminated comment opener
+      Payload: "a=/*' or 1<>2 -- "
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=%2F%2A%27%20or%201%3C%3E2%20--%20"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942134]
+  - test_id: 24
+    desc: |
+      Equal operands inside an executable comment
+      Payload: a=1 or /*! 2!=2 */
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%20or%20%2F%2A%21%202%21%3D2%20%2A%2F"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942134]
+  - test_id: 25
+    desc: |
+      The log entry lists the stored pairs with their variable names, so the argument with the differing pair (b) is visible
+      Payload: a=s<>s&b=1!=2
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=s%3C%3Es&b=1%21%3D2"
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: '\[id "942134"\].*Matched Data: pairs:.* ARGS:b 1/2'

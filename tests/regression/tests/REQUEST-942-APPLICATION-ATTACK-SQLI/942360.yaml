@@ -704,3 +704,24 @@ tests:
         output:
           log:
             expect_ids: [942360]
+  - test_id: 42
+    desc: |
+      Leading whitespace must not push the anchored keyword prefix past the PCRE match limit (ModSecurity v2).
+      Payload: var=<12000 spaces>1234 AS "foobar" FROM table
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'var={{ "+" | repeat 12000 }}1234+AS+%22foobar%22+FROM+table'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942360]
+            # ModSecurity v2 logs the rule id on a PCRE limit error too; that must not count as a match.
+            no_match_regex: '\[id "942360"\].*PCRE limits exceeded'

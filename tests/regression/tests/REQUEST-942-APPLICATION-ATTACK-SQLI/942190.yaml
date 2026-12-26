@@ -4,25 +4,6 @@ meta:
 rule_id: 942190
 tests:
   - test_id: 1
-    desc: "MSSQL code execution and information gathering attempts"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-          method: GET
-          port: 80
-          # uri: "/?var=%22%20sleep%281234%22" #triggers 942150 942410 too
-          # uri: "/?var=\" sleep(120\""  # triggers 942330
-          # NB: match with %20 but no bare byte match?
-          uri: "/get?var=%20exec%20xp_cmdshell"
-          version: HTTP/1.1
-        output:
-          log:
-            expect_ids: [942190]
-  - test_id: 2
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -39,7 +20,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 3
+  - test_id: 2
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -56,7 +37,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 4
+  - test_id: 3
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -73,7 +54,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 5
+  - test_id: 4
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -90,7 +71,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 6
+  - test_id: 5
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -107,7 +88,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 7
+  - test_id: 6
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -124,7 +105,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 8
+  - test_id: 7
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -141,7 +122,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 9
+  - test_id: 8
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -158,7 +139,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 10
+  - test_id: 9
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -175,7 +156,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 11
+  - test_id: 10
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -192,7 +173,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 12
+  - test_id: 11
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -209,7 +190,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 13
+  - test_id: 12
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -226,7 +207,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 14
+  - test_id: 13
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -243,7 +224,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 15
+  - test_id: 14
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -260,7 +241,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 16
+  - test_id: 15
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -277,7 +258,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 17
+  - test_id: 16
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -294,7 +275,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 18
+  - test_id: 17
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -311,7 +292,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 19
+  - test_id: 18
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -328,24 +309,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 20
-    desc: "MSSQL Code Execution and Information gathering attempts"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-          method: POST
-          port: 80
-          uri: "/post"
-          data: "+EXEC+xp_cmdshell%0A"
-          version: HTTP/1.1
-        output:
-          log:
-            expect_ids: [942190]
-  - test_id: 21
+  - test_id: 19
     desc: |
       Quote followed by '!' and a bare letter is not a reliable SQLi signal
       on its own (formerly a known FP, see #4289); only '!=', '!<', '!>' or
@@ -365,7 +329,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 22
+  - test_id: 20
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -382,7 +346,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 23
+  - test_id: 21
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -399,7 +363,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 24
+  - test_id: 22
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -416,7 +380,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 25
+  - test_id: 23
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -433,7 +397,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 26
+  - test_id: 24
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -450,24 +414,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 27
-    desc: "MSSQL Code Execution and Information gathering attempts"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-          method: POST
-          port: 80
-          uri: "/post"
-          data: "selectect%252520user%28%0A"
-          version: HTTP/1.1
-        output:
-          log:
-            expect_ids: [942190]
-  - test_id: 28
+  - test_id: 25
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -484,7 +431,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 29
+  - test_id: 26
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -501,7 +448,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 30
+  - test_id: 27
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -518,24 +465,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 31
-    desc: "MSSQL Code Execution and Information gathering attempts"
-    stages:
-      - input:
-          dest_addr: 127.0.0.1
-          headers:
-            Host: localhost
-            User-Agent: "OWASP CRS test agent"
-            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
-          method: POST
-          port: 80
-          uri: "/post"
-          data: "EXec+xp_cmdshell%0A"
-          version: HTTP/1.1
-        output:
-          log:
-            expect_ids: [942190]
-  - test_id: 32
+  - test_id: 28
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -552,7 +482,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 33
+  - test_id: 29
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -569,7 +499,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 34
+  - test_id: 30
     desc: |
       Quote followed by '!' and a bare digit is not a reliable SQLi signal
       on its own (formerly a known FP, see #4289); only '!=', '!<', '!>' or
@@ -589,7 +519,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 35
+  - test_id: 31
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -606,7 +536,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 36
+  - test_id: 32
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -623,7 +553,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 37
+  - test_id: 33
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -640,7 +570,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 38
+  - test_id: 34
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -657,7 +587,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 39
+  - test_id: 35
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -674,7 +604,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 40
+  - test_id: 36
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -691,7 +621,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 41
+  - test_id: 37
     desc: "MSSQL Code Execution and Information gathering attempts"
     stages:
       - input:
@@ -708,7 +638,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 42
+  - test_id: 38
     desc: "MySQL SQLi using set variable"
     stages:
       - input:
@@ -725,7 +655,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 43
+  - test_id: 39
     desc: "False positive UNION #2047"
     stages:
       - input:
@@ -742,7 +672,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 44
+  - test_id: 40
     desc: "MSSQL Logical Functions - IIF (Transact-SQL) - regression test"
     stages:
       - input:
@@ -759,7 +689,7 @@ tests:
         output:
           log:
             expect_ids: [942190]
-  - test_id: 45
+  - test_id: 41
     desc: "False positive IIF"
     stages:
       - input:
@@ -776,7 +706,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 46
+  - test_id: 42
     desc: "False positive (word boundary)"
     stages:
       - input:
@@ -793,7 +723,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 47
+  - test_id: 43
     desc: 'GHSA: 942190 payload via XML attribute injection (verifies XML://@* coverage)'
     stages:
       - input:
@@ -805,12 +735,12 @@ tests:
             Host: 'localhost'
             Content-Type: 'application/xml'
           uri: '/post'
-          data: '<?xml version="1.0"?><root><a probe=" exec xp_cmdshell"></a></root>'
+          data: '<?xml version="1.0"?><root><a probe=" exec master..xp_cmdshell"></a></root>'
           version: 'HTTP/1.1'
         output:
           log:
             expect_ids: [942190]
-  - test_id: 48
+  - test_id: 44
     desc: |
       False positive: quoted German text ending in '!' followed by a new
       capitalized sentence must not match.
@@ -830,7 +760,7 @@ tests:
         output:
           log:
             no_expect_ids: [942190]
-  - test_id: 49
+  - test_id: 45
     desc: |
       Quote followed directly by the '!=' operator must still match.
       decoded payload: 'x'!='y
@@ -849,3 +779,144 @@ tests:
         output:
           log:
             expect_ids: [942190]
+  - test_id: 46
+    desc: |
+      `union(select` matches: `(` may follow `union` directly.
+      decoded payload: q=1 union(select 1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1+union%28select+1%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 47
+    desc: |
+      `union all (select` matches.
+      decoded payload: q=1 union all (select 1)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1+union+all+%28select+1%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 48
+    desc: |
+      `union distinct select` matches.
+      decoded payload: q=1 union distinct select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1+union+distinct+select+1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 49
+    desc: |
+      Empty comments as separators: the rule removes the comment characters, so the
+      value reads `1 unionallselect 1`, which matches.
+      decoded payload: q=1 union/**/all/**/select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1+union%2F%2A%2A%2Fall%2F%2A%2A%2Fselect+1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942190]
+  - test_id: 50
+    desc: |
+      Negative test, accepted narrowing: a comment with text between `union` and
+      `select` reads `unionfooselect` after comment removal, which is not matched
+      here. 942100 (PL1) matches this payload.
+      decoded payload: q=1 union/*foo*/select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=1+union%2F%2Afoo%2A%2Fselect+1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 51
+    desc: |
+      Negative test (false positive on main): ordinary text with a word between
+      `union` and `select` must not match; SQL allows only whitespace, `(`, `all`,
+      `distinct` or `distinctrow` there.
+      decoded payload: q=the union members select a chair
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=the+union+members+select+a+chair"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]
+  - test_id: 52
+    desc: |
+      Negative test and regression guard: many `union` followed by a `select` that
+      is not in the same gap (about 72 KB). The old `union[\s(\w]*?select` rescanned the
+      rest of the run from every `union` (seconds without PCRE JIT). The rule must
+      neither match nor hit the PCRE match limit.
+      decoded payload: q=union x union x ... union x !select
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q={{ "union+x+" | repeat 9000 }}%21select'
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190]

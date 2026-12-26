@@ -139,3 +139,39 @@ tests:
         output:
           log:
             expect_ids: [932370]
+  - test_id: 9
+    desc: |
+      Windows command after a quoted, caret-escaped path
+      Payload: cmd=; "^/bin/"certutil -urlcache
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=%3B%20%22%5E%2Fbin%2F%22certutil%20-urlcache"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 10
+    desc: |
+      Windows command after caret and opening parenthesis
+      Payload: cmd=; ^ ( certutil -urlcache
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=%3B%20%5E%20%28%20certutil%20-urlcache"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]

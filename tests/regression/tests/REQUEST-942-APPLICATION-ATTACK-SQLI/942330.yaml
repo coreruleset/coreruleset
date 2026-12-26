@@ -107,3 +107,43 @@ tests:
         output:
           log:
             expect_ids: [942330]
+  - test_id: 7
+    desc: |
+      A run of quotes at the start must not push the anchored prefix past the PCRE match limit (ModSecurity v2).
+      Payload: var=<500 double quotes>! \x23
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'var={{ "%22" | repeat 500 }}!%20%5Cx23'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942330]
+            # ModSecurity v2 logs the rule id on a PCRE limit error too; that must not count as a match.
+            no_match_regex: '\[id "942330"\].*PCRE limits exceeded'
+  - test_id: 8
+    desc: |
+      Anchored prefix: a run of quotes followed by a number and a keyword
+      Payload: var=<300 double quotes>1 or 1-
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'var={{ "%22" | repeat 300 }}1%20or%201-'
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942330]

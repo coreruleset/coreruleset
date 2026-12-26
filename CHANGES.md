@@ -5,7 +5,37 @@
   or the CRS Google Group at
 * https://groups.google.com/a/owasp.org/g/modsecurity-core-rule-set-project
 
-## Version 4.32.0 - 2026-MM-DD
+## Version 4.33.0 - 2026-MM-DD
+
+## Version 4.32.0 - 2026-12-22
+
+## What's Changed
+
+### 🔒 Security
+* fix: remove overlapping quantifiers from the HTML tag prefix so a long run of punctuation after `<` cannot exceed the PCRE match limit (941160) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-c45g-2f24-mj29
+* fix: scan each attribute prefix once so a long run of `"` or `<a` no longer takes quadratic time (941160) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-96g6-4x2c-2fhw
+* fix: remove ambiguous whitespace and quote quantifiers from the Unix and Windows command prefixes so padding cannot exceed the PCRE match limit (932125, 932220, 932230-932232, 932235, 932236, 932238, 932239, 932250, 932260, 932340, 932350, 932370, 932371, 932380) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xf3w-pvhr-9rj8
+* fix: detect PHP and JSP upload filenames ending in a backslash or an NTFS alternate data stream (`::$DATA`) (933110, 933220, 944140) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-pp34-c549-grgj
+* fix: scan each tag run once so a long run of `<` no longer takes quadratic time (941310) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-gcqw-prm8-pp9m
+* fix: check every captured pair or word, not only the last one, so a later argument cannot hide an earlier tautology (942130, 942131, 942133, 942134, 942521, 942522) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xgw6-x86j-693f
+* fix: bound the scans in rule 942190 and move its `exec … xp_cmdshell` and `select … user(` checks to the new rule 942570, so long inputs no longer take seconds below the PCRE match limit — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-r5qm-vwh2-5phm
+* fix: remove overlapping quantifiers at the start of the rules so whitespace or quote padding cannot exceed the PCRE match limit (942330, 942360, 942361, 942362) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-4j35-h5q6-mfc4
+* fix: make the bracketed-argument groups lazy so text after a PHP variable function call cannot exceed the PCRE match limit (933210) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-grgx-h7f3-45qr
+* fix: remove redundant quantifiers so a padded template tag cannot exceed the PCRE match limit (934200) — https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xx7v-85hc-25x7
+### 🆕 New features and detections 🎉
+* feat(921290): detect Unicode line terminators in request filename by @fzipi in https://github.com/coreruleset/coreruleset/pull/5011
+### 🧰 Other Changes
+* fix(942130): write the pair number as #N in the log so secrules-parsing accepts the rule by @fzipi in https://github.com/coreruleset/coreruleset/pull/5054
+* fix(unix): substring false positives with `builtin` command by @EsadCetiner in https://github.com/coreruleset/coreruleset/pull/4791
+* fix: restrict matching of `-moz-binding` by @theseion in https://github.com/coreruleset/coreruleset/pull/4852
+* fix(913100): require word boundaries around BFAC by @fzipi in https://github.com/coreruleset/coreruleset/pull/5025
+* fix(942260): match the space after select only once by @fzipi in https://github.com/coreruleset/coreruleset/pull/5046
+* fix(942370): split symbol, dash and space runs only one way by @fzipi in https://github.com/coreruleset/coreruleset/pull/5044
+* fix(942340): match the space after a logical operator only once by @fzipi in https://github.com/coreruleset/coreruleset/pull/5043
+* fix(941200): make the leading .* lazy to avoid quadratic backtracking by @fzipi in https://github.com/coreruleset/coreruleset/pull/5042
+* fix(941140): scan each attribute run and declaration value once by @fzipi in https://github.com/coreruleset/coreruleset/pull/5003
+
+**Full Changelog**: https://github.com/coreruleset/coreruleset/compare/v4.31.0...v4.32.0
 
 ## Version 4.31.0 - 2026-11-23
 

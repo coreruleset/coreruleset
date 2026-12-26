@@ -142,3 +142,55 @@ tests:
         output:
           log:
             expect_ids: [932190]
+  - test_id: 9
+    desc: |
+      Detect a wildcard bypass in XML element text (XML:/* target)
+      Payload: <root><cmd>/?in/c?t</cmd></root>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Content-Type: application/xml
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: |-
+            <?xml version="1.0"?><root><cmd>/?in/c?t</cmd></root>
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932190]
+  - test_id: 10
+    desc: |
+      Do not detect pretty-printed XML where one element's text ends in a path and the next element's text is a wildcard.
+      XML:/* joins the element text; the whitespace between the elements keeps /docs and * apart.
+      (The same document without whitespace between the elements matches on ModSecurity v2 and libmodsecurity3.)
+      Payload:
+      <root>
+        <path>/docs</path>
+        <query>*</query>
+      </root>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Content-Type: application/xml
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: |-
+            <?xml version="1.0"?>
+            <root>
+              <path>/docs</path>
+              <query>*</query>
+            </root>
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932190]

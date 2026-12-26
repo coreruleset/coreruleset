@@ -1,0 +1,319 @@
+---
+meta:
+  author: "Christian S.J. Peron and Allan Boll, Franziska Bühler, azurit"
+rule_id: 942133
+tests:
+  - test_id: 1
+    desc: |
+      SQL Injection Attack: SQL Tautology
+      Payload: var="1" sSOUNDS LIKE "SOUNDS LIKE 1&other_var=test
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=%221%22%20sSOUNDS%20LIKE%20%22SOUNDS%20LIKE%201&other_var=test"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 2
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1=1"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 3
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=11=1"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 4
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1=11"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 5
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=11!=11"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 6
+    desc: "SQL Injection Attack: SQL Tautology"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=b,1=1"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 7
+    desc: |
+      SQL Injection Attack: SQL Tautology - like
+      Payload: a=42 like 42
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          uri: "/post"
+          data: "a=42%20like%2042"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 8
+    desc: |
+      SQL Injection Attack: SQL Tautology
+      Payload: a=This is like no other
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=This%20is%20like%20no%20other"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 9
+    desc: "SQL Injection Attack: SQL Tautology using MySQL NULL-safe operator <=>"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=42<=>42"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 10
+    desc: |
+      SQL Injection Attack: SQL Tautology using glob
+      Payload: user=admin@juice-sh.op' and password glob password;
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?user=admin%40juice-sh.op'%20and%20password%20glob%20password;"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 11
+    desc: |
+      Tautology in the first argument, non-tautology comparison in the last one
+      Payload: a=1' or 1=1--&b=a=b
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=1%27%20or%201%3D1--&b=a%3Db"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 12
+    desc: |
+      Non-tautology comparison in the first argument, tautology in the last one
+      Payload: a=a=b&b=1' or 1=1--
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a%3Db&b=1%27%20or%201%3D1--"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 13
+    desc: |
+      Tautology among several non-tautology comparisons
+      Payload: a=a=b&b=1=1&c=c=d
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a%3Db&b=1%3D1&c=c%3Dd"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 14
+    desc: |
+      Tautology in an argument name, non-tautology comparison in an argument value
+      Payload: argument "a=a" with value "1", argument "b" with value "c=d"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a%3Da=1&b=c%3Dd"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 15
+    desc: |
+      TX variable names are case-insensitive, so operands differing only in case are equal
+      Payload: a=Admin=admin
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=Admin%3Dadmin"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 16
+    desc: |
+      No tautology in multiple arguments
+      Payload: a=a=b&b=c=d
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a%3Db&b=c%3Dd"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 17
+    desc: |
+      Operands with underscores must not collide
+      Payload: a=a_b=a_c&b=1_a=1_b
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a_b%3Da_c&b=1_a%3D1_b"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942133]
+  - test_id: 18
+    desc: 'GHSA: 942130 payload via XML attribute injection (verifies XML://@* coverage)'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: 'OWASP CRS test agent'
+            Host: 'localhost'
+            Content-Type: 'application/xml'
+          uri: '/post'
+          data: '<?xml version="1.0"?><root><a probe="1=1"></a></root>'
+          version: 'HTTP/1.1'
+        output:
+          log:
+            expect_ids: [942133]
+  - test_id: 19
+    desc: |
+      The log entry lists the stored pairs with their variable names, so the argument with the equal pair (b) is visible
+      Payload: a=a=b&b=1=1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          uri: "/get?a=a%3Db&b=1%3D1"
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: '\[id "942133"\].*Matched Data: TX:942130_pair_\d_1 in pairs:.* #\d+ ARGS:b 1/1'
