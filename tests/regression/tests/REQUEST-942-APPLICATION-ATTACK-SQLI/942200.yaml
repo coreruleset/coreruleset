@@ -462,3 +462,61 @@ tests:
         output:
           log:
             no_expect_ids: [942200]
+  - test_id: 28
+    desc: |
+      Prose with a comma followed later by two apostrophes must not match: words and
+      spaces between the comma and the first apostrophe are not a quoted SQL value.
+      decoded payload: Last year, the club's coach didn't agree
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "text=Last+year%2C+the+club%27s+coach+didn%27t+agree"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942200]
+  - test_id: 29
+    desc: |
+      Prose with a comma followed later by a quoted phrase must not match.
+      decoded payload: In March, he called the plan "a mistake"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "text=In+March%2C+he+called+the+plan+%22a+mistake%22"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942200]
+  - test_id: 30
+    desc: |
+      A compact token between the comma and the opening quote still matches.
+      decoded payload: 1,1' or '1'='1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=1%2C1%27+or+%271%27%3D%271"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942200]
