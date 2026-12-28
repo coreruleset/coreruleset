@@ -204,3 +204,63 @@ tests:
         output:
           log:
             expect_ids: [942340]
+  - test_id: 12
+    desc: |
+      regexp() injection after a logical operator followed by many spaces, which exceeds the PCRE match limit unless the spaces are matched once.
+      Payload: ' and, then 500 spaces, then ; 1 and 1 regexp(
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "*/*"
+            Content-Type: "application/x-www-form-urlencoded"
+          uri: "/post"
+          data: '942340-12=%27+and{{ "+" | repeat 500 }}%3B+1+and+1+regexp%28'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '\[id "942340"\][^\n]*\[msg "'
+  - test_id: 13
+    desc: |
+      regexp() injection after `&&` followed by many spaces, which exceeds the PCRE match limit unless the spaces are matched once.
+      Payload: &&, then 500 spaces, then ; 1 and 1 regexp(
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "*/*"
+            Content-Type: "application/x-www-form-urlencoded"
+          uri: "/post"
+          data: '942340-13=%26%26{{ "+" | repeat 500 }}%3B+1+and+1+regexp%28'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '\[id "942340"\][^\n]*\[msg "'
+  - test_id: 14
+    desc: |
+      regexp() injection after `' or` followed by many spaces, which exceeds the PCRE match limit unless the spaces are matched once.
+      Payload: ' or, then 500 spaces, then ; 1 or 1 regexp(
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          method: POST
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "*/*"
+            Content-Type: "application/x-www-form-urlencoded"
+          uri: "/post"
+          data: '942340-14=%27+or{{ "+" | repeat 500 }}%3B+1+or+1+regexp%28'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '\[id "942340"\][^\n]*\[msg "'

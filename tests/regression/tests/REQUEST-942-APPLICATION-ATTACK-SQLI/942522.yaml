@@ -194,3 +194,41 @@ tests:
         output:
           log:
             expect_ids: [942522]
+  - test_id: 12
+    desc: |
+      Uppercase 'OR' after an escaped quote is detected
+      Payload: var=x\'' OR 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=x%5C''%20OR%201"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942522]
+  - test_id: 13
+    desc: |
+      Mixed-case 'And' after an escaped quote is detected
+      Payload: var=\"And"1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "var=%5C%22And%221"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942522]

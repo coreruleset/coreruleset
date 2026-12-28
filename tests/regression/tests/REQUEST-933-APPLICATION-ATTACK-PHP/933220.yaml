@@ -347,3 +347,315 @@ tests:
         output:
           log:
             expect_ids: [933220]
+  - test_id: 21
+    desc: "Should block: sess_ with NTFS alternate data stream suffix via X-Filename"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm::$DATA'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 22
+    desc: "Should block: sess_ with Windows path and trailing colon via X-File-Name"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-File-Name: 'C:\temp\sess_d8ew88tqmabdcokhumchy8htqm:'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 23
+    desc: "Should block: sess_ with NTFS alternate data stream suffix via multipart"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm::$DATA"
+            Content-Type: text/plain
+
+            please block me
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 24
+    desc: "Should pass: sess_ with an extension before a colon"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm.txt:x'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [933220]
+  - test_id: 25
+    desc: "Should block: sess_ with a trailing dot via X-Filename"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm.'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 26
+    desc: "Should block: sess_ with a path and a trailing slash via X-File-Name"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-File-Name: '/tmp/sess_d8ew88tqmabdcokhumchy8htqm/'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 27
+    desc: "Should block: sess_ with a Windows path and a trailing backslash via X-Filename"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'C:\temp\sess_d8ew88tqmabdcokhumchy8htqm\'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 28
+    desc: "Should block: sess_ with a trailing dot via multipart"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm."
+            Content-Type: text/plain
+
+            please block me
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 29
+    desc: "Should block: sess_ with a trailing dot before the alternate data stream suffix"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm.::$DATA'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 30
+    desc: "Should pass: sess_ directory followed by another file name"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm/safe.txt'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [933220]
+  - test_id: 31
+    desc: "Should pass: sess_ directory with a backslash followed by another file name"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            X-Filename: 'sess_d8ew88tqmabdcokhumchy8htqm\safe.txt'
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          port: 80
+          uri: /upload
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [933220]
+  - test_id: 32
+    desc: "Should block: sess_ with a trailing space via multipart"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm "
+            Content-Type: text/plain
+
+            please block me
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 33
+    desc: "Should block: sess_ with a trailing space and dot via multipart"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm ."
+            Content-Type: text/plain
+
+            please block me
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 34
+    desc: "Should block: sess_ with a space before an alternate data stream suffix via multipart"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm ::$DATA"
+            Content-Type: text/plain
+
+            please block me
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [933220]
+  - test_id: 35
+    desc: "Should pass: sess_ followed by a space and another word"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_d8ew88tqmabdcokhumchy8htqm copy"
+            Content-Type: text/plain
+
+            please let me pass
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [933220]
+  - test_id: 36
+    desc: "Should pass: words after sess_ that only look like a session ID with the spaces removed"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "POST"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Content-Type: "multipart/form-data; boundary=--------397236876"
+          uri: "/post"
+          data: |
+            ----------397236876
+            Content-Disposition: form-data; name="fileRap"; filename="sess_ion report from august 2026 final"
+            Content-Type: text/plain
+
+            please let me pass
+            ----------397236876--
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [933220]

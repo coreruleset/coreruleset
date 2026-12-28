@@ -23,7 +23,14 @@
 ##!^ (?:^|[/\x5c])
 
 ##! Suffix: Match end of string
-##!$ $
+##! Trailing dots, slashes, backslashes and whitespace are also accepted,
+##! because the name can still resolve to sess_<id> (Windows strips trailing
+##! dots and spaces). The rule has no `t:removeWhitespace`, unlike rule 933110:
+##! removing whitespace inside the name would join ordinary words into
+##! something that looks like a session ID.
+##! A colon and anything after it is also accepted: Windows treats
+##! sess_<id>::$DATA as the main data stream of sess_<id>.
+##!$ [\s./\x5c]*(?::.*)?$
 
 ##! Main pattern: sess_ followed by valid session ID characters
 sess_[0-9a-z,-]{20,256}

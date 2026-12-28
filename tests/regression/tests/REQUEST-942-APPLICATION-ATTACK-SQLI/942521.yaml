@@ -442,3 +442,109 @@ tests:
         output:
           log:
             expect_ids: [942521]
+  - test_id: 27
+    desc: "'or' in one argument is detected even when a later argument captures another word"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=x'or'1&b=y'foo"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942521]
+  - test_id: 28
+    desc: |
+      'and' in one argument is detected between arguments that capture other words
+      Payload: a=y'foo&b=x' and 1&c=z'bar
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=y'foo&b=x'%20and%201&c=z'bar"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942521]
+  - test_id: 29
+    desc: "Quotes followed by words other than and/or in several arguments are not detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=y'foo&b=x'orange&c=z'band"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [942521]
+  - test_id: 30
+    desc: "Uppercase 'OR' after a quote is detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=x'OR'1"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942521]
+  - test_id: 31
+    desc: |
+      Mixed-case 'And' after a quote is detected
+      Payload: a=x' And 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=x'%20And%201"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942521]
+  - test_id: 32
+    desc: "The alert names the word and the argument it follows a quote in, not the last argument"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=x'or'1&b=y'foo"
+          version: HTTP/1.1
+        output:
+          log:
+            match_regex: '\[data "Matched Data: or found within ARGS:a"\]'

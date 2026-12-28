@@ -1,0 +1,484 @@
+---
+meta:
+  author: "Christian S.J. Peron, Christoph Hansen, Franziska Bühler, azurit, Max Leske"
+rule_id: 942570
+tests:
+  - test_id: 1
+    desc: |
+      `exec` followed by `xp_cmdshell` matches.
+      decoded payload:  exec xp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: GET
+          port: 80
+          uri: "/get?var=%20exec%20xp_cmdshell"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 2
+    desc: |
+      `EXEC` followed by `xp_cmdshell` matches (case-insensitive).
+      decoded payload:  EXEC xp_cmdshell\n
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "+EXEC+xp_cmdshell%0A"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 3
+    desc: |
+      `select` followed by `user(` matches, even inside a longer word starting with `select`.
+      decoded payload (after the body parser and t:urlDecodeUni): selectect%20user(\n
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "selectect%252520user%28%0A"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 4
+    desc: |
+      Mixed-case `EXec` followed by `xp_cmdshell` matches.
+      decoded payload: EXec xp_cmdshell\n
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "EXec+xp_cmdshell%0A"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 5
+    desc: |
+      `exec master..xp_cmdshell` matches.
+      decoded payload: q=exec master..xp_cmdshell 'dir'
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=exec+master..xp_cmdshell+%27dir%27"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 6
+    desc: |
+      `select` followed by a function ending in `user(` matches.
+      decoded payload: q=select 1,logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=select+1%2Clogged_in_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 7
+    desc: |
+      The rule removes comment characters, so `exec/**/master..xp_cmdshell` reads
+      `execmaster..xp_cmdshell`; the `.` before `xp_cmdshell` is the non-word character.
+      decoded payload: q=exec/**/master..xp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=exec%2F%2A%2A%2Fmaster..xp_cmdshell"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 8
+    desc: |
+      Newlines between `exec` and `xp_cmdshell` match (`.` matches newlines).
+      decoded payload: q=exec\nfoo\nxp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=exec%0Afoo%0Axp_cmdshell"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 9
+    desc: |
+      Newlines between `select` and `user(` match.
+      decoded payload: q=select\nx\nfrom\nt\nwhere\na=logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=select%0Ax%0Afrom%0At%0Awhere%0Aa%3Dlogged_in_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 10
+    desc: |
+      About 120 KB between `exec` and `xp_cmdshell` still matches. The old 942190
+      branch `exec.*?\Wxp_cmdshell` exceeded the PCRE match limit (100000) of the
+      modsec2-apache and modsec3-nginx test containers here. Asserts a real match,
+      not a limit-exceeded error line.
+      decoded payload: q=exec a a a ... a xp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q=exec+{{ "a+" | repeat 60000 }}xp_cmdshell'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: 'id[" :]+942570.*Matched Data: '
+  - test_id: 11
+    desc: |
+      About 50 KB between `select` and `logged_in_user(` still matches. The old 942190
+      branch `select.*?\w?user\(` exceeded the PCRE match limit of the modsec2-apache
+      and modsec3-nginx test containers here. Asserts a real match.
+      decoded payload: q=select x x x ... x logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q=select+{{ "x+" | repeat 25000 }}logged_in_user%28%29'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: 'id[" :]+942570.*Matched Data: '
+  - test_id: 12
+    desc: |
+      Several variables: the payload is in the first argument and a later argument
+      also contains `exec`. Each remainder is stored separately, so the later one does
+      not hide the first.
+      decoded payload: a=exec xp_cmdshell&z=exec
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=exec+xp_cmdshell&z=exec"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_[0-9]+_ARGS:a: exec xp_cmdshell'
+  - test_id: 13
+    desc: |
+      Several variables, payload in the last argument.
+      The log line names `ARGS:a`.
+      decoded payload: z=exec&a=exec xp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "z=exec&a=exec+xp_cmdshell"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_[0-9]+_ARGS:a: exec xp_cmdshell'
+  - test_id: 14
+    desc: |
+      Repeated argument name: the second `a` must not overwrite the remainder of the
+      first (each stored match has its own number); the log line names `ARGS:a`.
+      decoded payload: a=exec xp_cmdshell&a=exec
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a=exec+xp_cmdshell&a=exec"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_[0-9]+_ARGS:a: exec xp_cmdshell'
+  - test_id: 15
+    desc: |
+      Payload in a cookie while an argument also contains `exec`.
+      The log line names the cookie.
+      decoded cookie: c=exec xp_cmdshell; decoded query: a=exec
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Cookie: "c=exec%20xp_cmdshell"
+          method: GET
+          port: 80
+          uri: "/get?a=exec"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_[0-9]+_REQUEST_COOKIES:c: exec xp_cmdshell'
+  - test_id: 16
+    desc: |
+      Payload in an XML attribute.
+      decoded payload: <a probe=" exec xp_cmdshell"></a>
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+            Content-Type: "application/xml"
+          method: POST
+          port: 80
+          uri: "/post"
+          data: '<?xml version="1.0"?><root><a probe=" exec xp_cmdshell"></a></root>'
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_[0-9]+_(?:request_)?XML'
+  - test_id: 17
+    desc: |
+      Negative test: `xp_cmdshell` before `exec` does not match; only text after the
+      first `exec` is checked.
+      decoded payload: q=xp_cmdshell 'dir'; exec foo
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=xp_cmdshell+%27dir%27%3B+exec+foo"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942570]
+  - test_id: 18
+    desc: |
+      Negative test: `user(` before `select` does not match.
+      decoded payload: q=logged_in_user() select 1
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=logged_in_user%28%29+select+1"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942570]
+  - test_id: 19
+    desc: |
+      Negative test: ordinary text with `execute`, `selection` and `user` without `(`.
+      decoded payload: q=execute the selection for each user
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=execute+the+selection+for+each+user"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942570]
+  - test_id: 20
+    desc: |
+      Negative test: `xp_cmdshell` right after `exec`, without a non-word character
+      between them.
+      decoded payload: q=execxp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=execxp_cmdshell"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942570]
+  - test_id: 21
+    desc: |
+      Negative test and regression guard: many `exec` without `xp_cmdshell` after them
+      (about 91 KB). The old 942190 branch rescanned the rest of the value from every
+      `exec`, which took seconds; neither 942190 nor 942570 may match or hit the PCRE
+      match limit.
+      decoded payload: q=xp_cmdshell exec x exec x ... exec x l
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q=xp_cmdshell+{{ "exec+x+" | repeat 13000 }}l'
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190, 942570]
+  - test_id: 22
+    desc: |
+      Negative test and regression guard: many `select` without `user(` after them
+      (about 36 KB). The old 942190 branch `select.*?\w?user\(` rescanned the rest of
+      the value from every `select` (about 2 s without PCRE JIT). Neither 942190 nor
+      942570 may match or hit the PCRE match limit.
+      decoded payload: q=select x select x ... select x (
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: 'q={{ "select+x+" | repeat 4000 }}%28'
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [942190, 942570]
+  - test_id: 23
+    desc: |
+      Accepted widening of the merged rule: `exec` followed by `user(` (without
+      `select`) matches, because the remainder after the first `exec` or `select` is
+      checked for both `xp_cmdshell` and `user(`.
+      decoded payload: q=exec sp_x logged_in_user()
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "q=exec+sp_x+logged_in_user%28%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [942570]
+  - test_id: 24
+    desc: |
+      An argument name with `=`, `.`, a space and a quote becomes part of the TX key
+      that stores the match; the rule still matches and the log line names the
+      argument.
+      decoded payload: a=b.c d'e=exec xp_cmdshell
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          method: POST
+          port: 80
+          uri: "/post"
+          data: "a%3Db.c+d%27e=exec+xp_cmdshell"
+          version: "HTTP/1.1"
+        output:
+          log:
+            match_regex: '(?i)id[" :]+942570.*found within TX:942570_rest_1_ARGS:a=b\.c d.{0,8}e: exec xp_cmdshell'
