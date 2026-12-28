@@ -204,3 +204,115 @@ tests:
         output:
           log:
             expect_ids: [941390]
+  - test_id: 13
+    desc: "Optional-chaining call alert?.(1) must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=alert%3F.%281%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 14
+    desc: "Optional-chaining call after a string breakout, '-confirm?.(1)-', must be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=%27-confirm%3F.%281%29-%27"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [941390]
+  - test_id: 15
+    desc: "A question in prose followed by a parenthesis, 'Did you get the alert? (yes)', must not be detected: ? alone is not optional chaining"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=Did%20you%20get%20the%20alert%3F%20%28yes%29"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]
+  - test_id: 16
+    desc: "A method name followed by a comment but no call, 'the prompt /* see notes */ was unclear', must not be detected"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=the%20prompt%20%2F%2A%20see%20notes%20%2A%2F%20was%20unclear"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]
+  - test_id: 17
+    desc: "A glob path whose /**/ is followed by a brace expansion, src/import/**/{a,b}.js, must not be detected: { counts as a call only directly after the method name"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=src%2Fimport%2F%2A%2A%2F%7Ba%2Cb%7D.js"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]
+  - test_id: 18
+    desc: "A glob path with two /**/ parts before a parenthesis, src/import/**/foo/**/(a|b).js, must not be detected: a comment before the call is not covered"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=src%2Fimport%2F%2A%2A%2Ffoo%2F%2A%2A%2F%28a%7Cb%29.js"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]
+  - test_id: 19
+    desc: "A glob path whose /**/ is followed by a parenthesis, src/import/**/(a|b).js, must not be detected: a comment before the call is not covered"
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Host: localhost
+            User-Agent: "OWASP CRS test agent"
+            Accept: "*/*"
+          method: GET
+          port: 80
+          uri: "/get?arg=src%2Fimport%2F%2A%2A%2F%28a%7Cb%29.js"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [941390]

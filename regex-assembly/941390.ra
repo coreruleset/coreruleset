@@ -1,20 +1,48 @@
 ##! Please refer to the documentation at
 ##! https://coreruleset.org/docs/development/regex_assembly/.
 
-##!+ i
-##!^ \b
-##!$ \s*[({]
+##! A JavaScript method name, then optional whitespace, then `{` or a call.
+##! The call's `(` may come after an optional-chaining `?.`, e.g.
+##! alert(1)
+##! alert?.(1)
+##!
+##! The regex is built as:
+##!
+##!   \b <method-name> \s* ( `{` | [ `?.` ] `(` )
 
-eval
-settimeout
-setinterval
-new\s+Function
-alert
-atob
-btoa
-prompt
-confirm
-import
-fetch
-console\.log
-console\.dir
+##!+ i
+
+##! Optional chaining, `?.`, and any whitespace after it, as in `alert?.(1)`.
+##!> define optional-chaining \?\.\s*
+
+##!^ \b
+
+##!> assemble
+  ##! The method names. Add new entries here.
+  ##!> assemble
+    eval
+    settimeout
+    setinterval
+    new\s+Function
+    alert
+    atob
+    btoa
+    prompt
+    confirm
+    import
+    fetch
+    console\.log
+    console\.dir
+  ##!<
+  ##!=>
+  \s*
+  ##!=>
+  ##! What makes it a call.
+  ##!> assemble
+    ##! `{` only directly after the name and whitespace, as before `?.` was
+    ##! added: `alert?.{` is not a call.
+    \{
+    ##! `(`, optionally after optional chaining.
+    (?:{{optional-chaining}})?\(
+  ##!<
+##!<
