@@ -480,14 +480,14 @@ tests:
           log:
             no_expect_ids: [913100]
   - test_id: 30
-    desc: "ARTEX bot user agent (artexbot/1.0), listed by Harness's ARTEX threat hunt"
+    desc: "ARTEX bot user agent (compatible; ARTexBot/1.0), identified by F5 Labs"
     stages:
       - input:
           dest_addr: "127.0.0.1"
           method: "GET"
           port: 80
           headers:
-            User-Agent: "artexbot/1.0"
+            User-Agent: "Mozilla/5.0 (compatible; ARTexBot/1.0; +https://github.com/artex-project/artex)"
             Host: "localhost"
             Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
           uri: "/get"
@@ -496,7 +496,7 @@ tests:
           log:
             expect_ids: [913100]
   - test_id: 31
-    desc: "False positive: ArtexBotany/1.0 is not artexbot/, so the slash after artexbot is required"
+    desc: "False positive: ArtexBotany/1.0 is not an ARTEX user agent"
     stages:
       - input:
           dest_addr: "127.0.0.1"
