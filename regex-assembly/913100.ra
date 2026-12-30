@@ -20,6 +20,35 @@
 ##! http://www.arachni-scanner.com/
 arachni
 
+##! ARTEX, an LLM-powered pentesting tool, and its forks.
+##! Default user agents in its code: `artex-enrich/1.0` and
+##! `Mozilla/5.0 (spa-api-recon)`.
+##! https://github.com/jiwoochris/artex-global
+##! Agent-chosen user agents seen in intrusions, such as
+##! `artex-pentest/1.0` and `Mozilla/5.0 ARTeX`:
+##! https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/
+##! Anchored at the start so the name inside other words does not match.
+^artex[\-/]
+^Mozilla/5\.0 (?:\([^)]*\) )?\(?artex\b
+^Mozilla/5\.0 \(compatible; artex/
+^Mozilla/5\.0 \(spa-api-recon(?: spider)?\)
+##! `Mozilla/5.0 (compatible; ARTexBot/1.0; +https://github.com/artex-project/artex)`, an ARTEX user agent F5 Labs identified:
+##! https://www.f5.com/labs/articles/the-artex-framework
+^Mozilla/5\.0 \(compatible; artexbot/
+##! `artx/1.0` and `artx-<N>probe`, short ARTEX user agents AWS saw in requests to customer applications:
+##! https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/
+^artx[\-/]
+##! `Mozilla/5.0 (compatible; ARTEX-Recon)` and `Mozilla/5.0 (compatible; artex-probe/1.0)`, ARTEX user agents Terrace Networks sensors saw:
+##! https://www.terracenetworks.com/blog/2026-11-23-artex-agent-traffic-indicators/
+^Mozilla/5\.0 \(compatible; artex-
+##! `Mozilla/5.0 (compatible; ArtExVerify/1.0)`, used by ARTEX agents in an intrusion Eye Security handled:
+##! https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/
+^Mozilla/5\.0 \(compatible; artexverify/
+##! `Mozilla/5.0 (compatible; ARTEX)`, `Mozilla/5.0 (compatible; artexprobe)`, `ArtexProbe/2322` and `Artex2359`, ARTEX user agents F5 Labs identified:
+##! https://www.f5.com/labs/articles/the-artex-framework
+^Mozilla/5\.0 \(compatible; artex(?:probe)?\)
+^Mozilla/5\.0 (?:\([^)]*\) )?artex(?:probe|[0-9])
+
 ##! Mozilla/6.0 used by Cobaltstrike GraphStrike server
 ##! Technically valid user-agent, but only Mozilla/5.0 is used in practice.
 Mozilla/6\.0
