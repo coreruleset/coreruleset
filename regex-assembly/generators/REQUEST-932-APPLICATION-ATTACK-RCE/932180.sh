@@ -5,6 +5,8 @@ trap 'echo "Error on line $LINENO with command: $BASH_COMMAND"; exit 1' ERR
 # read restricted-files.data, strip filepaths, and entries less than 4 characters
 restricted_files="$(grep -v "^\#" rules/restricted-files.data | \
 
+    # Skip entries whose bare file name is too generic for uploads (e.g. `shadow.png`)
+    grep -vE "^etc/(passwd|shadow)$" | \
     # Strip filepaths and match on naked file
     sed -E "s#^/?(\w+/)+##g" | \
 
