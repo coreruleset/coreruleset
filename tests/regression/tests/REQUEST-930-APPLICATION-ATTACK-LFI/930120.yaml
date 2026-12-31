@@ -322,3 +322,68 @@ tests:
         output:
           log:
             expect_ids: [930120]
+
+  - test_id: 19
+    desc: "True positive: OS file access in request path (REQUEST_FILENAME): /etc/passwd"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/etc/passwd"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [930120]
+  - test_id: 20
+    desc: "True positive: OS file access in request path (REQUEST_FILENAME): /download/etc/shadow"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/download/etc/shadow"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [930120]
+  - test_id: 21
+    desc: "False positive: benign path containing etcetera and passwd-reset"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/products/etcetera/passwd-reset-guide"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [930120]
+  - test_id: 22
+    desc: "False positive: benign password reset path"
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Accept: text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5
+          uri: "/account/password-reset"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [930120]
