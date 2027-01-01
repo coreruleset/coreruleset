@@ -175,3 +175,147 @@ tests:
         output:
           log:
             expect_ids: [932370]
+  - test_id: 11
+    desc: |
+      False positive: `replace=` argument in the client profile sent by Plex (issue 5067)
+      Payload: add-limitation(scope=videoCodec&scopeName=h264&type=upperBound&name=video.refFrames&value=8&replace=true)
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?X-Plex-Client-Profile-Extra=add-limitation%28scope%3DvideoCodec%26scopeName%3Dh264%26type%3DupperBound%26name%3Dvideo.refFrames%26value%3D8%26replace%3Dtrue%29"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932370]
+  - test_id: 12
+    desc: |
+      False positive: link whose query string keys are also Windows command names
+      Payload: /items?page=2&control=true&expand=true&print=true&remote=true&replace=true&update=true
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?next=%2Fitems%3Fpage%3D2%26control%3Dtrue%26expand%3Dtrue%26print%3Dtrue%26remote%3Dtrue%26replace%3Dtrue%26update%3Dtrue"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932370]
+  - test_id: 13
+    desc: |
+      Windows command `control` followed by an argument
+      Payload: foo&control C:\temp\evil.cpl
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26control%20C%3A%5Ctemp%5Cevil.cpl"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 14
+    desc: |
+      Windows command `expand` followed by a switch
+      Payload: foo&expand/r C:\temp\evil.cab
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26expand%2Fr%20C%3A%5Ctemp%5Cevil.cab"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 15
+    desc: |
+      Windows command `print` followed by an argument
+      Payload: foo&print /D:C:\temp\out.exe C:\temp\in.exe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26print%20%2FD%3AC%3A%5Ctemp%5Cout.exe%20C%3A%5Ctemp%5Cin.exe"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 16
+    desc: |
+      Windows command `remote` with file extension
+      Payload: foo&remote.exe /s cmd.exe pipe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26remote.exe%20%2Fs%20cmd.exe%20pipe"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 17
+    desc: |
+      Windows command `replace` with caret evasion
+      Payload: foo&r^eplace C:\temp\evil.dll C:\app /A
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26r%5Eeplace%20C%3A%5Ctemp%5Cevil.dll%20C%3A%5Capp%20%2FA"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]
+  - test_id: 18
+    desc: |
+      Windows command `update` with file extension
+      Payload: foo&update.exe --download http://example.com
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26update.exe%20--download%20http%3A%2F%2Fexample.com"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932370]

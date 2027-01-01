@@ -71,3 +71,147 @@ tests:
         output:
           log:
             no_expect_ids: [932371]
+  - test_id: 5
+    desc: |
+      Windows command `control` with `=` as the delimiter
+      Payload: foo&control=C:\temp\evil.cpl
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26control%3DC%3A%5Ctemp%5Cevil.cpl"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 6
+    desc: |
+      Windows command `expand` with `=` as the delimiter
+      Payload: foo&expand=C:\temp\evil.cab
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26expand%3DC%3A%5Ctemp%5Cevil.cab"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 7
+    desc: |
+      Windows command `print` with `=` as the delimiter
+      Payload: foo&print=C:\temp\in.exe
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26print%3DC%3A%5Ctemp%5Cin.exe"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 8
+    desc: |
+      Windows command `remote` with `=` as the delimiter
+      Payload: foo&remote=/s
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26remote%3D%2Fs"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 9
+    desc: |
+      Windows command `replace` with `=` as the delimiter
+      Payload: foo&replace=C:\temp\evil.dll
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26replace%3DC%3A%5Ctemp%5Cevil.dll"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 10
+    desc: |
+      Windows command `update` with `=` as the delimiter
+      Payload: foo&update=--download
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26update%3D--download"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 11
+    desc: |
+      Windows command without arguments at the end of the value
+      Payload: foo&control
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?cmd=foo%26control"
+          version: HTTP/1.1
+        output:
+          log:
+            expect_ids: [932371]
+  - test_id: 12
+    desc: |
+      True negative - link whose query string keys only start with a listed word
+      Payload: /items?page=2&controls=true&expanded=true&printable=true&remotes=true&replaced=true&updated=true
+    stages:
+      - input:
+          dest_addr: 127.0.0.1
+          headers:
+            Accept: "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5"
+            Host: "localhost"
+            User-Agent: "OWASP CRS test agent"
+          method: GET
+          port: 80
+          uri: "/get?next=%2Fitems%3Fpage%3D2%26controls%3Dtrue%26expanded%3Dtrue%26printable%3Dtrue%26remotes%3Dtrue%26replaced%3Dtrue%26updated%3Dtrue"
+          version: HTTP/1.1
+        output:
+          log:
+            no_expect_ids: [932371]
