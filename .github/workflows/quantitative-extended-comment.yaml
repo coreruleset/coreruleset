@@ -1,0 +1,82 @@
+name: Quantitative tests (extended) - Post PR comment
+
+# Privileged half of `quantitative-extended.yaml`, same pattern as
+# `quantitative-comment.yaml`: it runs in the base-repo context, executes no
+# PR code and only consumes the artifact (markdown + a regex-validated PR
+# number). It can use `completed` because the extended workflow has no
+# approval gate holding the run open.
+on:
+  workflow_run:
+    workflows: ["Quantitative tests (extended, non-blocking)"]
+    types:
+      - completed
+
+permissions: {}
+
+concurrency:
+  group: quantitative-extended-comment-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request'
+    permissions:
+      pull-requests: write
+      actions: read
+    steps:
+      # Missing when the run was cancelled or skipped (e.g. release/ branches):
+      # nothing to post then.
+      - name: "Download comment artifact"
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: quantitative-extended-comment
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: "Read and validate PR number"
+        id: pr
+        if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          PR_NUMBER=$(cat pr_number.txt)
+          # The file came from an untrusted-context run: digits only, and it
+          # must name the PR whose head commit produced this run. Otherwise
+          # a fork PR could point the comment at any issue or PR.
+          if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Invalid PR number in artifact: $PR_NUMBER"
+            exit 1
+          fi
+          # Match repo and branch too, not just the commit: another PR can
+          # carry the same head commit.
+          PR_HEAD=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" \
+            --jq '"\(.head.repo.full_name):\(.head.ref)@\(.head.sha)"')
+          if [ "$PR_HEAD" != "${HEAD_REPO}:${HEAD_BRANCH}@${HEAD_SHA}" ]; then
+            echo "PR #$PR_NUMBER head ($PR_HEAD) does not match the run (${HEAD_REPO}:${HEAD_BRANCH}@${HEAD_SHA})"
+            exit 1
+          fi
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: "Comment PR (upsert by marker)"
+        if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.pr_number }}
+          MARKER: "<!-- quantitative-extended-comment -->"
+        run: |
+          BODY=$(printf '%s\n\n%s\n' "$MARKER" "$(cat pr_comment.md)")
+          EXISTING=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"${MARKER}\")) | .id" | head -n1)
+          if [ -n "$EXISTING" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${EXISTING}" -f body="$BODY"
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="$BODY"
+          fi

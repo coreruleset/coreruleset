@@ -1,0 +1,231 @@
+name: Quantitative tests (extended, non-blocking)
+
+# Runs more corpora and payload placements than `quantitative.yaml`, so that
+# rules on non-English text, the URL path and request headers get false
+# positive coverage (#5018). Each leg compares this PR against `main` with
+# the same corpus and placement, so only the delta matters.
+#
+# This workflow never blocks a PR: it is not a required check, it has no
+# approval gate and it is not part of the merge queue. It reports through
+# warning annotations, the job summary and one PR comment posted by
+# `quantitative-extended-comment.yaml`. It is deliberately separate from
+# `quantitative.yaml`: matrix legs there would share the `quantitative-comment`
+# artifact and could set the output that triggers the manual approval gate.
+# Don't name a job here `regression*`: `quantitative-comment.yaml` waits on the
+# first job with that prefix.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'rules/**'
+      - '.github/workflows/quantitative-extended.yaml'
+
+env:
+  # renovate: datasource=github-releases depName=coreruleset/go-ftw extractVersion=^v(?<version>.+)$
+  GO_FTW_VERSION: '2.8.0'
+
+concurrency:
+  group: quantitative-extended-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+jobs:
+  extended:
+    name: "extended (${{ matrix.language }} ${{ matrix.year }}, ${{ matrix.placement }})"
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.head_ref, 'release/') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Other languages: non-Latin scripts and charset rules. Not every
+          # language has a 2023 news corpus.
+          - {language: deu, year: '2023', placement: query}
+          - {language: fra, year: '2023', placement: query}
+          - {language: spa, year: '2023', placement: query}
+          - {language: por, year: '2023', placement: query}
+          - {language: tur, year: '2023', placement: query}
+          - {language: rus, year: '2023', placement: query}
+          - {language: jpn, year: '2023', placement: query}
+          - {language: ara, year: '2022', placement: query}
+          - {language: zho, year: '2020', placement: query}
+          # Other placements: rules on REQUEST_FILENAME and request headers.
+          # Prose in a Cookie header rarely contains `=`, so it mostly
+          # lands in REQUEST_COOKIES_NAMES (coreruleset/go-ftw#695).
+          - {language: eng, year: '2023', placement: path}
+          - {language: eng, year: '2023', placement: 'header:User-Agent'}
+          - {language: eng, year: '2023', placement: 'header:Referer'}
+          - {language: eng, year: '2023', placement: 'header:Cookie'}
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout repo"
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: "Checkout main repo"
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: coreruleset/coreruleset
+          # The PR's base commit, not the moving `main` branch.
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: 'mainBranchFolder'
+          persist-credentials: false
+
+      # Skip when only ver/msg/logdata/capec changed. `tag` is not redacted:
+      # ctl:ruleRemoveByTag and ctl:ruleRemoveTargetByTag select rules by tag.
+      # Always run when this workflow itself changed, so edits to it get exercised.
+      - name: "Detect whether rule changes can affect matching"
+        id: detect-behavior-change
+        run: |
+          if ! cmp -s .github/workflows/quantitative-extended.yaml \
+               mainBranchFolder/.github/workflows/quantitative-extended.yaml; then
+            echo "behavior_changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          rm -rf /tmp/redacted-main /tmp/redacted-pr
+          cp -r mainBranchFolder/rules /tmp/redacted-main
+          cp -r rules /tmp/redacted-pr
+          find /tmp/redacted-main /tmp/redacted-pr -type f \
+            -exec sed -i -E "s/(ver|msg|logdata|capec):'[^']*'/\1:'REDACTED'/g" {} +
+          if diff -rq /tmp/redacted-main /tmp/redacted-pr > /dev/null; then
+            echo "behavior_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "behavior_changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: "Install dependencies"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download -R coreruleset/go-ftw "v${{ env.GO_FTW_VERSION }}" \
+            -p "ftw_${{ env.GO_FTW_VERSION }}_linux_amd64.tar.gz" -O - | tar -xzvf - ftw
+
+      - name: "Cache corpus"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.ftw/*.txt
+          key: ${{ matrix.language }}_news_${{ matrix.year }}_100K-sentences.txt
+
+      # Never fails the job. Each leg writes one table row (leg/row.md) and,
+      # when rules changed, a per-rule table (leg/details.md); the `report`
+      # job below combines them into one PR comment.
+      - name: "Run quantitative tests"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        env:
+          LANGUAGE: ${{ matrix.language }}
+          YEAR: ${{ matrix.year }}
+          PLACEMENT: ${{ matrix.placement }}
+        run: |
+          ./ftw quantitative \
+            -L "$LANGUAGE" \
+            -y "$YEAR" \
+            -s 100K \
+            --placement "$PLACEMENT" \
+            --paranoia-levels 1,2,3,4 \
+            --max-concurrency "$(nproc)" \
+            --compare-crs ./mainBranchFolder \
+            -o json -f results.json || true
+
+          mkdir -p leg
+          LEG="$LANGUAGE $YEAR, \`$PLACEMENT\`"
+          if ! jq -e .regressions results.json > /dev/null 2>&1; then
+            echo "::warning::No usable results for $LANGUAGE $YEAR, placement $PLACEMENT"
+            echo "| $LEG | – | – | – | – | ⚠️ no results |" > leg/row.md
+            exit 0
+          fi
+
+          REGRESSIONS_DETECTED=$(jq -r '.regressions.detected' results.json)
+          NEW=$(jq -r '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta > 0) | "\(.key) +\(.value.delta)"] | join(", ")' results.json)
+          if [ "$REGRESSIONS_DETECTED" = "true" ]; then
+            echo "::warning::New false positives for $LANGUAGE $YEAR, placement $PLACEMENT (non-blocking)"
+            NEW="⚠️ ${NEW:-yes}"
+          fi
+          {
+            printf '| %s |' "$LEG"
+            for pl in 1 2 3 4; do
+              printf ' %s → %s |' \
+                "$(jq -r ".baseline.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json)" \
+                "$(jq -r ".current.falsePositiveTotalsPerParanoiaLevel[\"$pl\"]" results.json)"
+            done
+            printf ' %s |\n' "${NEW:-–}"
+          } > leg/row.md
+
+          if [ "$(jq '[.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0)] | length' results.json)" -gt 0 ]; then
+            {
+              echo "#### $LEG"
+              echo
+              echo "| Rule ID | PL | main | this PR | delta |"
+              echo "|---|---|---|---|---|"
+              jq -r '.regressions.perRuleDeltas | to_entries[] | select(.value.delta != 0) | "| \(.key) | \(if .value.currentParanoiaLevel != 0 then .value.currentParanoiaLevel else .value.baselineParanoiaLevel end) | \(.value.baselineFalsePositives) | \(.value.currentFalsePositives) | \(.value.delta) |"' results.json
+              echo
+            } > leg/details.md
+          fi
+          cat leg/*.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "Upload leg results"
+        if: steps.detect-behavior-change.outputs.behavior_changed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quantitative-extended-leg-${{ strategy.job-index }}
+          path: leg/
+          retention-days: 1
+
+  # Combines the legs into `pr_comment.md` + `pr_number.txt`. The privileged
+  # `quantitative-extended-comment.yaml` posts it, since this run has no write
+  # token on fork PRs.
+  report:
+    needs: extended
+    # !cancelled(), not always(): a cancelled run (e.g. superseded by a new
+    # push) must not produce a partial comment.
+    if: ${{ !cancelled() && !startsWith(github.head_ref, 'release/') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: "Download leg results"
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          pattern: quantitative-extended-leg-*
+          path: legs
+
+      - name: "Build comment"
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "📊 Extended quantitative tests (non-blocking, #5018)"
+            echo
+            if ! ls legs/*/row.md > /dev/null 2>&1; then
+              echo "🟢 No rule change can affect matching, so the extended quantitative tests were skipped."
+            else
+              echo "False positives per leg, \`main\` → this PR (100K sentences, cumulative per paranoia level). Compare the two sides, not the absolute numbers."
+              echo
+              echo "| Leg | PL1 | PL2 | PL3 | PL4 | New false positives |"
+              echo "|---|---|---|---|---|---|"
+              cat legs/*/row.md | sort
+              if ls legs/*/details.md > /dev/null 2>&1; then
+                echo
+                echo "<details>"
+                echo "<summary>Per-rule deltas</summary>"
+                echo
+                cat legs/*/details.md
+                echo "</details>"
+              fi
+            fi
+          } > pr_comment.md
+          echo "$PR_NUMBER" > pr_number.txt
+          cat pr_comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "Upload comment artifact"
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quantitative-extended-comment
+          path: |
+            pr_comment.md
+            pr_number.txt
+          retention-days: 1
