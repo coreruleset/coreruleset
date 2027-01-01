@@ -2125,3 +2125,63 @@ tests:
         output:
           log:
             expect_ids: [932236]
+  - test_id: 119
+    desc: 'Ignore the comma after "Yes" in "Yes, we can"'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=Yes%2C%20we%20can"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932236]
+  - test_id: 120
+    desc: 'Ignore the comma after "Man" in "Man, that was close"'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=Man%2C%20that%20was%20close"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932236]
+  - test_id: 121
+    desc: 'Ignore the Spanish article at the start of "La casa es grande"'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=La%20casa%20es%20grande"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932236]
+  - test_id: 122
+    desc: 'Ignore a command word followed by a comma even after a semicolon'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=They%20said%3BYes%2C%20we%20can"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932236]

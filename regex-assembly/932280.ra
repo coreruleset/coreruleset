@@ -5,23 +5,20 @@
 ##! Detects the following patterns which are common in Unix shell scripts and one-liners.
 ##! {,ip,a}
 ##! c{a,oun}t
-##! {,ifconfig}
-##! {,ifconfig,eth0}
-##! {l,-lh}s
-##! Spaces are not allowed in brace expansions.
+##! {perl,-e,"print 1"}
+##! Whitespace after the comma must be inside matching quotes.
 ##! Note that `\}` would be a valid non-terminating sequence,
 ##! which, for simplicity, we detect as a terminating brace.
 \{
 ##!=>
 ##!> assemble
-  ##! a word
-  \w*
-  ##!=>
-  ##! at least one comma is required
-  ,
-  ##!=>
-  ##! more commas or words
-  [\w,\-]*
+  ##! Allow empty or numeric first terms but avoid decimal lists like {0,0.5}.
+  (?:\d\w*)?,[\w,-]*
+  ##! A named command can take filenames and paths, e.g. {echo,test.txt}.
+  [a-zA-Z_]\w*,[\w,./-]*
 ##!<
+##!=>
+##! Bound quoted segments so a long run of quotes cannot exhaust the PCRE match limit.
+(?:(?:"[^"{}]*"|'[^'{}]*')[\w,./-]*){0,16}
 ##!=>
 \}

@@ -170,3 +170,65 @@ tests:
         output:
           log:
             expect_ids: [932281]
+  - test_id: 11
+    desc: 'Detect the quoted argument in {perl,-e,"print 1"}'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Bperl%2C-e%2C%22print%201%22%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932281]
+  - test_id: 12
+    desc: 'Detect {echo,"x y"} in the User-Agent header'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "{echo,\"x y\"}"
+            Host: "localhost"
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932281]
+            no_expect_ids: [932237, 932239]
+  - test_id: 13
+    desc: 'Ignore an unterminated quoted argument containing a space'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Becho%2C%22x%20y%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932280, 932281]
+  - test_id: 14
+    desc: 'Detect a compact brace expansion with a nested variable in the Referer header'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+            Referer: "https://example.com/?q={echo,${USER}}"
+          uri: "/get"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932281]
