@@ -152,3 +152,97 @@ tests:
         output:
           log:
             no_expect_ids: [932280]
+  - test_id: 10
+    desc: 'Detect {perl,-e,"print 1"} as a brace expansion'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Bperl%2C-e%2C%22print%201%22%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932280]
+            no_expect_ids: [932235, 932236, 932260]
+  - test_id: 11
+    desc: 'Detect {echo,"x y"} as a brace expansion'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Becho%2C%22x%20y%22%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932280]
+            no_expect_ids: [932235, 932236]
+  - test_id: 12
+    desc: 'Ignore unquoted spaces after the comma in {echo,x y}'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Becho%2Cx%20y%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932280, 932281]
+  - test_id: 13
+    desc: 'Detect a single-quoted filename in a brace expansion after a pipe'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=a%7C%7Bgcc%2C%27x%20y.c%27%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932280, 932281]
+            no_expect_ids: [932220, 932230, 932236, 932250]
+  - test_id: 14
+    desc: 'Keep filename arguments in {echo,test.txt} covered at PL1'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7Becho%2Ctest.txt%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            expect_ids: [932280]
+            no_expect_ids: [932235, 932236]
+  - test_id: 15
+    desc: 'Ignore a decimal list at PL1'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=%7B0%2C0.5%7D"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932280]

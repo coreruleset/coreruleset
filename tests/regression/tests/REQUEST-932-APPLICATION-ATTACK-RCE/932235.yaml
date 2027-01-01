@@ -1516,3 +1516,18 @@ tests:
         output:
           log:
             no_expect_ids: [932235]
+  - test_id: 85
+    desc: 'A comma after "time" does not introduce a command'
+    stages:
+      - input:
+          dest_addr: "127.0.0.1"
+          method: "GET"
+          port: 80
+          headers:
+            User-Agent: "OWASP CRS test agent"
+            Host: "localhost"
+          uri: "/get?arg=time%2Cwget%20failed"
+          version: "HTTP/1.1"
+        output:
+          log:
+            no_expect_ids: [932235, 932236, 932260]
